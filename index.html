@@ -1,0 +1,3275 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENE RACE — Learn the Genetics, Race to Victory!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#070C1B',
+              900: '#0B132B',
+              800: '#1C2541',
+              700: '#273459',
+            },
+            electric: '#3A86FF',
+            cyanbio: '#00F5D4',
+            violetbio: '#8338EC',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --navy-deep: #0B132B;
+      --navy-card: #1C2541;
+      --electric-blue: #3A86FF;
+      --cyan-bio: #00F5D4;
+      --violet-bio: #8338EC;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0B132B;
+      color: #F8FAFC;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(58, 134, 255, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(131, 56, 236, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(0, 245, 212, 0.04) 0%, transparent 60%);
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism & Science Panel */
+    .sci-card {
+      background: rgba(28, 37, 65, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(58, 134, 255, 0.25);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .sci-card-glow {
+      box-shadow: 0 0 28px rgba(0, 245, 212, 0.15), 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+      border-color: rgba(0, 245, 212, 0.4);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B132B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273459;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3A86FF;
+    }
+
+    /* Animasi DNA & Dadu */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-18deg) scale(1.12); }
+      40% { transform: rotate(16deg) scale(1.15); }
+      60% { transform: rotate(-14deg) scale(1.12); }
+      80% { transform: rotate(10deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      70% { transform: scale(1.32); opacity: 0; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+    .token-active-ring::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #00F5D4;
+      animation: pulseRing 1.4s infinite;
+    }
+
+    /* Papan Ular Tangga 10x10 */
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(0, 245, 212, 0.45);
+      background: #0F1936;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .board-tile {
+      position: relative;
+      border: 0.5px solid rgba(58, 134, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px 3px;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .board-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .tokens-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .player-token {
+      position: absolute;
+      width: 6.4%;
+      height: 6.4%;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.68rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Fullscreen adjustments */
+    :fullscreen .fullscreen-board-expand {
+      max-width: min(82vh, 720px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyanbio selection:text-navy-900">
+
+  <!-- ==================== GLOBAL HEADER NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-navy-900/90 backdrop-blur-md border-b border-electric/25">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <button onclick="App.navigate('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric via-violetbio to-cyanbio p-0.5 shadow-lg group-hover:scale-105 transition">
+          <div class="w-full h-full bg-navy-900 rounded-[10px] flex items-center justify-center">
+            <!-- Inline SVG DNA Helix Icon -->
+            <svg class="w-5 h-5 text-cyanbio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 15c6.667-6 13.333 0 20-6" />
+              <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993" />
+              <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993" />
+              <path d="m17 6-2.5-2.5" />
+              <path d="m14 8-1-1" />
+              <path d="m7 18 2.5 2.5" />
+              <path d="m3.5 14.5.5.5" />
+              <path d="m20 9 .5.5" />
+              <path d="m6.5 12.5 1 1" />
+              <path d="m16.5 10.5 1 1" />
+              <path d="m10 16 1.5 1.5" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg bg-gradient-to-r from-white via-cyanbio to-electric bg-clip-text text-transparent">GENE RACE</span>
+            <span class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-electric/20 text-cyanbio border border-cyanbio/30">IPA IX</span>
+          </div>
+          <p class="text-[10px] text-slate-400 hidden sm:block">Learn the Genetics, Race to Victory!</p>
+        </div>
+      </button>
+
+      <!-- Navigation Links -->
+      <nav id="main-nav" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto max-w-full py-1">
+        <button data-nav="home" onclick="App.navigate('home')" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">Home</button>
+        <button data-nav="learning" onclick="App.navigate('learning')" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+          <span>Materi</span>
+          <span id="nav-progress-pill" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-navy-800 text-cyanbio">0/4</span>
+        </button>
+        <button data-nav="check" onclick="App.navigate('check')" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+          <span id="lock-icon-check">🔒</span>
+          <span>Check</span>
+        </button>
+        <button data-nav="gamecenter" onclick="App.navigate('gamecenter')" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+          <span id="lock-icon-game">🔒</span>
+          <span>Play</span>
+        </button>
+        <button data-nav="history" onclick="App.navigate('history')" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">Riwayat</button>
+        <button data-nav="settings" onclick="App.navigate('settings')" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" title="Pengaturan">⚙️</button>
+      </nav>
+
+      <!-- Right Quick Controls (Player Badge + Fullscreen) -->
+      <div class="flex items-center gap-2">
+        <div id="header-player-badge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-navy-800 border border-electric/30 text-xs">
+          <span class="w-2 h-2 rounded-full bg-cyanbio"></span>
+          <span id="header-player-name" class="font-semibold text-slate-200 max-w-[110px] truncate">Peneliti</span>
+        </div>
+        <button onclick="App.toggleFullscreen()" class="fullscreen-toggle-btn px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-cyanbio/35 text-cyanbio text-xs font-semibold flex items-center gap-1.5 transition" title="Mode Layar Penuh">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <span class="fullscreen-btn-label hidden sm:inline">FULLSCREEN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== GLOBAL NOTIFICATION / TOAST BANNER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER (9 VIEWS) ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. HOME PAGE ==================== -->
+    <section id="view-home" class="app-view">
+      <div class="sci-card sci-card-glow rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+        <!-- Dekorasi Molekul Background -->
+        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-electric/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-72 h-72 rounded-full bg-violetbio/20 blur-3xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Curriculum Pill -->
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy-900/90 border border-cyanbio/40 text-xs font-semibold text-cyanbio">
+              <span>🧬 IPA SMP Kelas IX Semester II</span>
+              <span class="text-slate-500">•</span>
+              <span>Kurikulum Merdeka</span>
+              <span class="text-slate-500">•</span>
+              <span>2 × 40 Menit</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+              <span class="bg-gradient-to-r from-white via-cyanbio to-electric bg-clip-text text-transparent">GENE RACE</span>
+              <span class="block text-xl sm:text-2xl font-bold text-slate-200 mt-1">Learn the Genetics, Race to Victory!</span>
+            </h1>
+
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+              Selamat datang, Peneliti Muda! Jalankan misi menjelajahi dunia genetika manusia dengan materi <strong class="text-cyanbio">Penyakit Genetik dan Cara Mengatasinya</strong>. Pelajari 4 modul interaktif, taklukkan tantangan papan ular tangga 100 kotak, dan capai garis finis!
+            </p>
+
+            <!-- Primary CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button onclick="App.startLearningFlow()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyanbio/25 hover:brightness-110 active:scale-[0.99] transition flex items-center gap-2">
+                <span>🚀 START LEARNING</span>
+              </button>
+
+              <button onclick="App.openHowToPlayModal()" class="px-5 py-3.5 rounded-2xl bg-navy-800 hover:bg-navy-700 border border-electric/40 text-white font-bold text-sm transition flex items-center gap-2">
+                <span>📘 HOW TO PLAY</span>
+              </button>
+
+              <button onclick="App.toggleFullscreen()" class="fullscreen-toggle-btn px-4 py-3.5 rounded-2xl bg-navy-900/90 hover:bg-navy-800 border border-slate-600 text-cyanbio font-bold text-sm transition flex items-center gap-2">
+                <span>⛶</span>
+                <span class="fullscreen-btn-label">FULLSCREEN</span>
+              </button>
+            </div>
+
+            <!-- Status Progres Singkat di Home -->
+            <div class="pt-3 flex flex-wrap items-center gap-4 text-xs text-slate-400">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyanbio"></span>
+                <span>Progres Materi: <strong id="home-progress-text" class="text-white">0 dari 4 Modul Selesai</strong></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-violetbio"></span>
+                <span>Bank Soal: <strong class="text-white">52 Soal Kontekstual IPA</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Emblem SVG -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl bg-navy-900/90 border border-electric/35 p-6 flex flex-col items-center justify-center animate-float shadow-2xl">
+              <svg viewBox="0 0 220 220" class="w-full h-full">
+                <defs>
+                  <linearGradient id="dnaGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00F5D4" />
+                    <stop offset="50%" stop-color="#3A86FF" />
+                    <stop offset="100%" stop-color="#8338EC" />
+                  </linearGradient>
+                  <linearGradient id="dnaGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#8338EC" />
+                    <stop offset="100%" stop-color="#00F5D4" />
+                  </linearGradient>
+                </defs>
+                <!-- Lingkaran Orbit -->
+                <circle cx="110" cy="110" r="94" fill="none" stroke="rgba(58,134,255,0.2)" stroke-width="1.5" stroke-dasharray="6 6" />
+                <circle cx="110" cy="110" r="74" fill="none" stroke="rgba(0,245,212,0.22)" stroke-width="1.5" />
+                <!-- Untai DNA Double Helix -->
+                <path d="M72 34 C148 64, 72 110, 148 140 C110 162, 85 176, 72 186" fill="none" stroke="url(#dnaGrad1)" stroke-width="7" stroke-linecap="round" />
+                <path d="M148 34 C72 64, 148 110, 72 140 C110 162, 135 176, 148 186" fill="none" stroke="url(#dnaGrad2)" stroke-width="7" stroke-linecap="round" />
+                <!-- Pasangan Basa Nitrogen -->
+                <line x1="86" y1="50" x2="134" y2="50" stroke="#00F5D4" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="92" y1="72" x2="128" y2="72" stroke="#3A86FF" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="92" y1="102" x2="128" y2="102" stroke="#8338EC" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="86" y1="125" x2="134" y2="125" stroke="#00F5D4" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="90" y1="156" x2="130" y2="156" stroke="#3A86FF" stroke-width="3.5" stroke-linecap="round" />
+                <!-- Simbol Dadu & Pion Mini -->
+                <rect x="152" y="148" width="38" height="38" rx="9" fill="#1C2541" stroke="#00F5D4" stroke-width="2.5" />
+                <circle cx="163" cy="159" r="3" fill="#00F5D4" />
+                <circle cx="171" cy="167" r="3" fill="#00F5D4" />
+                <circle cx="179" cy="175" r="3" fill="#00F5D4" />
+              </svg>
+              <span class="text-[11px] font-mono tracking-widest uppercase text-cyanbio mt-1">GENETIC RESEARCH MISSION</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PLAYER REGISTRATION ==================== -->
+    <section id="view-registration" class="app-view hidden">
+      <div class="max-w-xl mx-auto sci-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="space-y-1">
+          <span class="text-xs font-mono uppercase tracking-wider text-cyanbio">Step 01 • Identitas Peneliti</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Registrasi Peneliti Muda</h2>
+          <p class="text-sm text-slate-300">Masukkan identitas Anda sebelum memulai misi pembelajaran dan pertandingan GENE RACE.</p>
+        </div>
+
+        <form id="registration-form" onsubmit="App.handleRegistrationSubmit(event)" class="space-y-4">
+          <div>
+            <label for="reg-player1" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              Nama Pemain 1 (Wajib) <span class="text-rose-400">*</span>
+            </label>
+            <input id="reg-player1" type="text" maxlength="24" required placeholder="Contoh: Raka Pratama"
+              class="w-full px-4 py-3 rounded-xl bg-navy-900 border border-electric/40 text-white placeholder-slate-500 focus:outline-none focus:border-cyanbio transition" />
+          </div>
+
+          <div>
+            <label for="reg-class-code" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              Kode Kelas / Sekolah (Opsional)
+            </label>
+            <input id="reg-class-code" type="text" maxlength="20" placeholder="Contoh: IX-A / SMPN1"
+              class="w-full px-4 py-3 rounded-xl bg-navy-900 border border-electric/30 text-white placeholder-slate-500 focus:outline-none focus:border-cyanbio transition" />
+          </div>
+
+          <div>
+            <label for="reg-player2" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              Nama Pemain 2 (Untuk Mode Local Multiplayer)
+            </label>
+            <input id="reg-player2" type="text" maxlength="24" placeholder="Contoh: Nadya Putri (boleh diisi nanti)"
+              class="w-full px-4 py-3 rounded-xl bg-navy-900 border border-electric/30 text-white placeholder-slate-500 focus:outline-none focus:border-cyanbio transition" />
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-navy-900/80 border border-cyanbio/25 text-xs text-slate-300 flex items-start gap-2.5">
+            <span class="text-base">🛡️</span>
+            <p>Nama yang didaftarkan akan ditampilkan pada papan permainan, rekap hasil pertandingan, dan riwayat pertandingan. Identitas dikunci otomatis saat pertandingan berlangsung.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="App.navigate('home')" class="px-4 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 text-sm font-semibold transition">
+              ← Kembali
+            </button>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+              START MISSION →
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LEARNING CENTER (4 MODUL WAJIB) ==================== -->
+    <section id="view-learning" class="app-view hidden space-y-6">
+      <!-- Header & Progress Bar -->
+      <div class="sci-card rounded-3xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-cyanbio">Learning Center • Kurikulum Merdeka</span>
+            <span id="all-completed-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold">
+              ✓ ALL MATERIALS COMPLETED
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Penyakit Genetik & Cara Mengatasinya</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Pelajari seluruh 4 modul di bawah ini dan tekan tombol <strong class="text-cyanbio">MARK AS COMPLETED</strong> pada setiap modul untuk membuka akses permainan.</p>
+        </div>
+
+        <div class="w-full lg:w-72 bg-navy-900/90 p-4 rounded-2xl border border-electric/30 space-y-2">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-300">Progres Belajar</span>
+            <span id="learning-progress-percent" class="text-cyanbio font-mono">0% (0/4)</span>
+          </div>
+          <div class="w-full h-2.5 bg-navy-800 rounded-full overflow-hidden">
+            <div id="learning-progress-bar" class="h-full bg-gradient-to-r from-electric to-cyanbio transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <button id="btn-to-learning-check" onclick="App.navigate('check')" disabled
+            class="w-full mt-1 py-2 px-3 rounded-xl text-xs font-extrabold transition bg-navy-800 text-slate-500 cursor-not-allowed">
+            🔒 Selesaikan 4 Modul Dahulu
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Module Selector Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="module-tabs-grid">
+        <!-- Di-render secara dinamis oleh JS -->
+      </div>
+
+      <!-- Active Module Content Reader -->
+      <div id="module-reader-card" class="sci-card rounded-3xl p-5 sm:p-8 space-y-6">
+        <!-- Di-render secara dinamis oleh JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. LEARNING CHECK (5 SOAL PENGUATAN) ==================== -->
+    <section id="view-check" class="app-view hidden">
+      <div class="max-w-3xl mx-auto sci-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-electric/25 pb-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyanbio">Checkpoint Pemahaman</span>
+            <h2 class="text-2xl font-extrabold text-white">Learning Check (5 Pertanyaan)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Uji pemahaman konsep dasar genetika sebelum memasuki arena papan ular tangga.</p>
+          </div>
+          <span id="check-counter-badge" class="px-3 py-1.5 rounded-xl bg-navy-900 border border-cyanbio/40 font-mono text-xs font-bold text-cyanbio">
+            Soal 1 / 5
+          </span>
+        </div>
+
+        <div id="learning-check-body" class="space-y-5">
+          <!-- Di-render secara dinamis oleh JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. GAME CENTER (PILIH MODE) ==================== -->
+    <section id="view-gamecenter" class="app-view hidden space-y-6">
+      <div class="sci-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-electric/25 pb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyanbio">Arena Ekspedisi Genetika</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Game Center — Pilih Mode Permainan</h2>
+            <p class="text-sm text-slate-300 mt-1">Peneliti aktif: <strong id="gc-player-display" class="text-cyanbio">-</strong></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="App.navigate('registration')" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-electric/30 text-xs font-bold text-slate-200 transition">
+              ✏️ Ubah Nama Pemain
+            </button>
+            <button onclick="App.navigate('settings')" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-violetbio/40 text-xs font-bold text-slate-200 transition">
+              ⚙️ Pengaturan
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Mode Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+          <!-- MODE 1: PLAYER VS COMPUTER -->
+          <div class="bg-navy-900/90 rounded-2xl p-5 border border-electric/35 flex flex-col justify-between space-y-5 hover:border-cyanbio/60 transition">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-electric/20 text-electric font-mono text-xs font-bold">MODE 01</span>
+                <span class="text-2xl">🤖</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white">Player vs Computer</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Bertanding melawan AI Peneliti Cerdas. AI akan melempar dadu secara bergantian dan menjawab tantangan genetika sesuai tingkat kesulitannya.
+              </p>
+
+              <div class="pt-2">
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">Tingkat Kesulitan AI:</label>
+                <div class="grid grid-cols-3 gap-2" id="ai-difficulty-selector">
+                  <button type="button" onclick="App.setAIDifficulty('EASY')" data-diff="EASY" class="ai-diff-btn py-2 rounded-xl text-xs font-extrabold border transition">EASY</button>
+                  <button type="button" onclick="App.setAIDifficulty('MEDIUM')" data-diff="MEDIUM" class="ai-diff-btn py-2 rounded-xl text-xs font-extrabold border transition">MEDIUM</button>
+                  <button type="button" onclick="App.setAIDifficulty('HARD')" data-diff="HARD" class="ai-diff-btn py-2 rounded-xl text-xs font-extrabold border transition">HARD</button>
+                </div>
+                <p id="ai-diff-desc" class="text-[11px] text-cyanbio mt-1.5">Medium: AI menjawab benar ~65% tantangan.</p>
+              </div>
+            </div>
+
+            <button onclick="Game.startSoloVsAI()" class="w-full py-3 rounded-xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+              MULAI VS KOMPUTER →
+            </button>
+          </div>
+
+          <!-- MODE 2: LOCAL MULTIPLAYER -->
+          <div class="bg-navy-900/90 rounded-2xl p-5 border border-violetbio/40 flex flex-col justify-between space-y-5 hover:border-cyanbio/60 transition">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-violetbio/25 text-purple-300 font-mono text-xs font-bold">MODE 02</span>
+                <span class="text-2xl">👥</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white">Local Multiplayer</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Dua siswa bermain bergantian pada satu perangkat (laptop/tablet/HP) dengan pion berbeda dan sistem validasi giliran ketat.
+              </p>
+
+              <div class="space-y-2 pt-1">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Nama Pemain 1 (Pion Cyan):</label>
+                  <input id="local-p1-input" type="text" maxlength="24" class="w-full px-3 py-2 rounded-xl bg-navy-800 border border-electric/30 text-xs text-white focus:outline-none focus:border-cyanbio" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Nama Pemain 2 (Pion Ungu):</label>
+                  <input id="local-p2-input" type="text" maxlength="24" placeholder="Masukkan nama Pemain 2" class="w-full px-3 py-2 rounded-xl bg-navy-800 border border-violetbio/40 text-xs text-white focus:outline-none focus:border-cyanbio" />
+                </div>
+              </div>
+            </div>
+
+            <button onclick="Game.startLocalMultiplayer()" class="w-full py-3 rounded-xl bg-gradient-to-r from-violetbio to-electric text-white font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+              MULAI 2 PEMAIN LOKAL →
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. GAME SETTINGS ==================== -->
+    <section id="view-settings" class="app-view hidden">
+      <div class="max-w-2xl mx-auto sci-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between border-b border-electric/25 pb-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyanbio">Konfigurasi Sistem</span>
+            <h2 class="text-2xl font-extrabold text-white">Pengaturan Permainan</h2>
+          </div>
+          <button onclick="App.navigateBackFromSettings()" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-200">
+            ← Kembali
+          </button>
+        </div>
+
+        <!-- Pengaturan Audio & Animasi -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-cyanbio">Audio & Visual</h3>
+          <div class="flex items-center justify-between p-4 rounded-2xl bg-navy-900/90 border border-electric/25">
+            <div>
+              <p class="font-bold text-sm text-white">Efek Suara Interaktif (Web Audio Synthesizer)</p>
+              <p class="text-xs text-slate-400">Suara lempar dadu, langkah pion, naik tangga, turun ular, dan kuis.</p>
+            </div>
+            <label class="inline-flex items-center cursor-pointer">
+              <input id="setting-sound-toggle" type="checkbox" checked onchange="App.saveSettings()" class="sr-only peer" />
+              <div class="w-11 h-6 bg-navy-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-cyanbio"></div>
+            </label>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-navy-900/90 border border-electric/25 space-y-2">
+            <div class="flex justify-between">
+              <p class="font-bold text-sm text-white">Kecepatan Animasi Pion</p>
+              <span id="setting-speed-label" class="text-xs font-mono text-cyanbio">Normal</span>
+            </div>
+            <select id="setting-anim-speed" onchange="App.saveSettings()" class="w-full px-3 py-2.5 rounded-xl bg-navy-800 border border-electric/30 text-xs text-white">
+              <option value="320">Santai (320ms / langkah)</option>
+              <option value="220" selected>Normal (220ms / langkah)</option>
+              <option value="120">Cepat (120ms / langkah)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-electric/25">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-cyanbio mb-2">Penyimpanan Permainan</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Progres materi, pengaturan, dan riwayat pertandingan tersimpan secara lokal pada perangkat dan browser yang digunakan. Tidak diperlukan akun, database, atau konfigurasi server.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. GAME BOARD (10x10 ULAR TANGGA) ==================== -->
+    <section id="view-gameboard" class="app-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT / TOP: PAPAN ULAR TANGGA 10x10 -->
+        <div class="lg:col-span-7 xl:col-span-8 sci-card rounded-3xl p-3 sm:p-5">
+          <!-- Top Board Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="gb-mode-badge" class="px-2.5 py-1 rounded-lg bg-electric/20 border border-electric/40 text-cyanbio font-mono text-xs font-bold">VS KOMPUTER</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="App.toggleFullscreen()" class="fullscreen-toggle-btn px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-cyanbio/40 text-cyanbio text-xs font-bold transition">
+                ⛶ <span class="fullscreen-btn-label">FULLSCREEN</span>
+              </button>
+              <button onclick="Game.confirmExitGame()" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold transition">
+                Keluar
+              </button>
+            </div>
+          </div>
+
+          <!-- 10x10 Board Container -->
+          <div class="board-wrapper fullscreen-board-expand">
+            <div id="snakes-ladders-grid" class="board-grid"></div>
+            <!-- SVG Overlay untuk Ular dan Tangga -->
+            <svg id="board-svg-overlay" class="board-overlay-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+            <!-- Layer Pion Pemain -->
+            <div id="board-tokens-layer" class="tokens-layer">
+              <div id="token-p1" class="player-token bg-gradient-to-br from-cyanbio to-electric text-navy-950 border-2 border-white">P1</div>
+              <div id="token-p2" class="player-token bg-gradient-to-br from-violetbio to-fuchsia-500 text-white border-2 border-white">P2</div>
+            </div>
+          </div>
+
+          <!-- Legend Kotak -->
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] text-slate-300">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-500/30 border border-sky-400"></span> Quiz</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-purple-500/30 border border-purple-400"></span> Studi Kasus</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500/30 border border-amber-400"></span> Tantangan</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500/30 border border-emerald-400"></span> Bonus (+50 XP)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-teal-400"></span> Tangga (Naik)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500"></span> Ular (Turun)</span>
+          </div>
+        </div>
+
+        <!-- RIGHT / BOTTOM: PANEL KONTROL, DADU, SKOR & POWER-UP -->
+        <div class="lg:col-span-5 xl:col-span-4 space-y-4">
+          <!-- Turn & Dice Card -->
+          <div class="sci-card sci-card-glow rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Giliran Saat Ini</span>
+                <h3 id="gb-turn-name" class="text-lg font-extrabold text-cyanbio">Peneliti 1</h3>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] font-mono text-slate-400">Waktu</span>
+                <p id="gb-timer" class="font-mono text-sm font-bold text-white">00:00</p>
+              </div>
+            </div>
+
+            <!-- Interactive Dice & Roll Button -->
+            <div class="flex items-center gap-4 bg-navy-900/90 p-4 rounded-2xl border border-electric/30">
+              <div id="dice-visual" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-white to-slate-200 text-navy-950 flex items-center justify-center shadow-xl border-2 border-cyanbio shrink-0">
+                <!-- SVG Dice Face -->
+                <svg id="dice-svg" viewBox="0 0 100 100" class="w-12 h-12">
+                  <circle cx="50" cy="50" r="10" fill="#0B132B" />
+                </svg>
+              </div>
+
+              <div class="flex-1 space-y-2">
+                <button id="btn-roll-dice" onclick="Game.rollDice()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-sm shadow-lg hover:brightness-110 active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed transition">
+                  🎲 LEMPAR DADU
+                </button>
+                <p id="gb-action-status" class="text-xs text-slate-300 leading-snug">Tekan tombol untuk melempar dadu!</p>
+              </div>
+            </div>
+
+            <!-- Power-Up Bar (Untuk Giliran Pemain Aktif) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">⚡ Power-Up Peneliti</span>
+                <span id="active-buff-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-2" id="powerups-container">
+                <button onclick="Game.usePowerUp('extraRoll')" id="pu-extraRoll" class="p-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-electric/35 text-left transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  <div class="flex items-center justify-between text-xs font-bold text-cyanbio">
+                    <span>🎲 Extra Roll</span>
+                    <span id="pu-count-extraRoll" class="font-mono">1x</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Lempar dadu 1x lagi</p>
+                </button>
+
+                <button onclick="Game.usePowerUp('shield')" id="pu-shield" class="p-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-electric/35 text-left transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  <div class="flex items-center justify-between text-xs font-bold text-emerald-300">
+                    <span>🛡️ Anti-Ular</span>
+                    <span id="pu-count-shield" class="font-mono">1x</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Tahan 1x gigitan ular</p>
+                </button>
+
+                <button onclick="Game.usePowerUp('doubleXp')" id="pu-doubleXp" class="p-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-electric/35 text-left transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  <div class="flex items-center justify-between text-xs font-bold text-amber-300">
+                    <span>✨ Double XP</span>
+                    <span id="pu-count-doubleXp" class="font-mono">1x</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">2× XP tantangan berikutnya</p>
+                </button>
+
+                <div class="p-2.5 rounded-xl bg-navy-900/60 border border-slate-700/70 text-left">
+                  <div class="flex items-center justify-between text-xs font-bold text-purple-300">
+                    <span>💡 Hint Soal</span>
+                    <span id="pu-count-hint" class="font-mono">2x</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Pakai saat kartu soal muncul</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Players Scoreboard Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <!-- Player 1 Card -->
+            <div id="card-player-1" class="sci-card rounded-2xl p-4 border-l-4 border-l-cyanbio space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-cyanbio text-navy-950 font-extrabold text-xs flex items-center justify-center">P1</span>
+                  <span id="p1-board-name" class="font-extrabold text-sm text-white truncate max-w-[140px]">Pemain 1</span>
+                </div>
+                <span class="font-mono text-xs px-2 py-0.5 rounded bg-navy-900 text-cyanbio">Kotak <strong id="p1-pos-text">1</strong>/100</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center bg-navy-900/80 rounded-xl p-2 text-xs">
+                <div>
+                  <span class="text-[10px] text-slate-400 block">SKOR</span>
+                  <strong id="p1-score-text" class="font-mono text-white">0</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block">XP</span>
+                  <strong id="p1-xp-text" class="font-mono text-cyanbio">0</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block">BENAR</span>
+                  <strong id="p1-correct-text" class="font-mono text-emerald-400">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Player 2 / AI Card -->
+            <div id="card-player-2" class="sci-card rounded-2xl p-4 border-l-4 border-l-violetbio space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-violetbio text-white font-extrabold text-xs flex items-center justify-center">P2</span>
+                  <span id="p2-board-name" class="font-extrabold text-sm text-white truncate max-w-[140px]">Komputer</span>
+                </div>
+                <span class="font-mono text-xs px-2 py-0.5 rounded bg-navy-900 text-purple-300">Kotak <strong id="p2-pos-text">1</strong>/100</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center bg-navy-900/80 rounded-xl p-2 text-xs">
+                <div>
+                  <span class="text-[10px] text-slate-400 block">SKOR</span>
+                  <strong id="p2-score-text" class="font-mono text-white">0</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block">XP</span>
+                  <strong id="p2-xp-text" class="font-mono text-purple-300">0</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block">BENAR</span>
+                  <strong id="p2-correct-text" class="font-mono text-emerald-400">0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity Log -->
+          <div class="sci-card rounded-2xl p-4 space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Log Ekspedisi</h4>
+            <div id="game-log-list" class="max-h-28 overflow-y-auto space-y-1 text-xs text-slate-300 pr-1">
+              <p class="text-slate-400">Permainan siap dimulai...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. FINAL RESULT ==================== -->
+    <section id="view-result" class="app-view hidden">
+      <div class="max-w-3xl mx-auto sci-card sci-card-glow rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyanbio to-electric text-navy-950 text-3xl shadow-xl mb-1">
+            🏆
+          </div>
+          <span id="res-mode-badge" class="inline-block px-3 py-1 rounded-full bg-navy-900 border border-cyanbio/40 font-mono text-xs text-cyanbio">
+            PLAYER VS COMPUTER
+          </span>
+          <h2 id="res-headline" class="text-2xl sm:text-4xl font-extrabold text-white">Misi Genetika Selesai!</h2>
+          <p id="res-subheadline" class="text-sm text-slate-300">Ringkasan performa penelitian dan pencapaian skor Anda.</p>
+        </div>
+
+        <!-- Players Result Comparison -->
+        <div id="res-players-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Di-render dinamis -->
+        </div>
+
+        <!-- Match Metadata -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-navy-900/90 p-4 rounded-2xl border border-electric/25 text-center text-xs">
+          <div>
+            <span class="text-slate-400 block">Durasi</span>
+            <strong id="res-duration" class="font-mono text-sm text-white">00:00</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Tanggal</span>
+            <strong id="res-date" class="font-mono text-sm text-white">-</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Tantangan Selesai</span>
+            <strong id="res-challenges" class="font-mono text-sm text-cyanbio">0</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Penyimpanan</span>
+            <strong id="res-cloud-status" class="font-mono text-xs text-emerald-300">Tersimpan Lokal</strong>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button onclick="App.navigate('gamecenter')" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+            🔄 PLAY AGAIN
+          </button>
+          <button onclick="App.navigate('home')" class="px-5 py-3 rounded-2xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-slate-200 font-bold text-sm transition">
+            🏠 BACK TO HOME
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== 9. PLAYER HISTORY ==================== -->
+    <section id="view-history" class="app-view hidden">
+      <div class="sci-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-electric/25 pb-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyanbio">Catatan Ekspedisi Lokal</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Player History</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Riwayat seluruh pertandingan yang telah dimainkan pada perangkat ini.</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="history-filter-input" type="text" oninput="HistoryView.render()" placeholder="Cari nama pemain..."
+              class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-navy-900 border border-electric/35 text-xs text-white focus:outline-none focus:border-cyanbio" />
+          </div>
+        </div>
+
+        <div id="history-list-container" class="space-y-3">
+          <!-- Di-render dinamis -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: QUESTION CHALLENGE (QUIZ / CASE / CHALLENGE) ==================== -->
+  <div id="question-modal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="sci-card sci-card-glow rounded-3xl max-w-2xl w-full p-5 sm:p-7 space-y-5 my-auto border-2 border-cyanbio/50">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-electric/25 pb-3">
+        <div class="flex items-center gap-2">
+          <span id="qm-type-badge" class="px-3 py-1 rounded-lg bg-electric/25 text-cyanbio font-mono text-xs font-extrabold uppercase">QUIZ TILE</span>
+          <span id="qm-player-badge" class="text-xs font-bold text-slate-300">Giliran: Peneliti 1</span>
+        </div>
+        <button id="qm-hint-btn" onclick="Game.useHintInModal()" class="px-3 py-1.5 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-400/50 text-purple-200 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
+          💡 Gunakan Hint (<span id="qm-hint-count">2</span>)
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <p id="qm-category-label" class="text-[11px] font-mono uppercase tracking-wider text-cyanbio">Kategori: Konsep Pewarisan Sifat</p>
+        <h3 id="qm-question-text" class="text-base sm:text-lg font-bold text-white leading-relaxed">
+          Pertanyaan akan muncul di sini...
+        </h3>
+      </div>
+
+      <!-- Options List -->
+      <div id="qm-options-container" class="space-y-2.5">
+        <!-- Buttons A, B, C, D -->
+      </div>
+
+      <!-- Feedback & Explanation Box -->
+      <div id="qm-feedback-box" class="hidden p-4 rounded-2xl border space-y-2">
+        <p id="qm-feedback-title" class="font-extrabold text-sm"></p>
+        <p id="qm-feedback-explanation" class="text-xs text-slate-200 leading-relaxed"></p>
+        <div class="pt-2 flex justify-end">
+          <button id="qm-continue-btn" onclick="Game.closeQuestionModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-xs shadow-md hover:brightness-110 transition">
+            LANJUTKAN PERMAINAN →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HOW TO PLAY ==================== -->
+  <div id="howtoplay-modal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="sci-card rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-5 my-auto">
+      <div class="flex items-center justify-between border-b border-electric/25 pb-3">
+        <h3 class="text-xl sm:text-2xl font-extrabold text-white">📘 Panduan Bermain GENE RACE</h3>
+        <button onclick="App.closeHowToPlayModal()" class="w-8 h-8 rounded-lg bg-navy-800 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-electric/25">
+          <strong class="text-cyanbio block mb-1">1. Pelajari 4 Modul Wajib (Learning Center)</strong>
+          Sebelum arena permainan dibuka, Anda wajib membaca seluruh 4 modul materi IPA Kelas IX tentang Penyakit Genetik dan menekan tombol <em>MARK AS COMPLETED</em> pada setiap modul.
+        </div>
+        <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-electric/25">
+          <strong class="text-cyanbio block mb-1">2. Aturan Papan Ular Tangga 100 Kotak</strong>
+          Lempar dadu (1–6) secara bergantian untuk melaju menuju kotak <strong>100 (FINISH)</strong>. Jika angka dadu melebihi 100, pion diam di tempat dan giliran berpindah. Tangga membawa pion naik, sedangkan ular menurunkan pion (kecuali dilindungi Power-Up <em>Anti-Ular</em>).
+        </div>
+        <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-electric/25">
+          <strong class="text-cyanbio block mb-1">3. Tantangan Genetika & Sistem Skor/XP</strong>
+          Berhenti pada kotak <strong>Quiz</strong>, <strong>Studi Kasus</strong>, atau <strong>Tantangan</strong> akan memunculkan soal IPA. Jawaban benar memberi <strong>+100 XP & +100 Skor</strong>. Kotak Bonus memberi <strong>+50 XP</strong>, dan pemenang memperoleh <strong>+200 XP</strong>.
+        </div>
+        <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-electric/25">
+          <strong class="text-cyanbio block mb-1">4. Gunakan Power-Up Secara Strategis</strong>
+          Manfaatkan <em>Extra Roll</em>, <em>Shield Anti-Ular</em>, <em>Double XP</em>, dan <em>Hint Soal</em> pada momen krusial untuk memenangkan balapan!
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="App.closeHowToPlayModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-xs">
+          SAYA MENGERTI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION DIALOG (PENGGANTI window.confirm) ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sci-card rounded-3xl max-w-md w-full p-6 space-y-4 border border-rose-500/40">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-white">Konfirmasi</h3>
+      <p id="confirm-modal-msg" class="text-sm text-slate-300">Apakah Anda yakin?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-modal-cancel" class="px-4 py-2 rounded-xl bg-navy-800 text-slate-300 text-xs font-bold">Batal</button>
+        <button id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. SOUND SYNTHESIZER (WEB AUDIO API - TANPA URL AUDIO EKSTERNAL)
+     * ============================================================================
+     */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Abaikan jika browser memblokir autoplay audio sebelum interaksi
+        }
+      },
+      dice() {
+        this.playTone(320, 'triangle', 0.07, 0.12, 0);
+        this.playTone(440, 'triangle', 0.07, 0.12, 0.07);
+        this.playTone(580, 'triangle', 0.09, 0.14, 0.14);
+      },
+      step() {
+        this.playTone(520, 'sine', 0.06, 0.08, 0);
+      },
+      ladder() {
+        [440, 554, 659, 880].forEach((f, i) => this.playTone(f, 'triangle', 0.14, 0.14, i * 0.08));
+      },
+      snake() {
+        [480, 390, 310, 220].forEach((f, i) => this.playTone(f, 'sawtooth', 0.15, 0.11, i * 0.09));
+      },
+      correct() {
+        this.playTone(587.33, 'sine', 0.14, 0.15, 0);
+        this.playTone(880, 'sine', 0.24, 0.16, 0.12);
+      },
+      wrong() {
+        this.playTone(240, 'sawtooth', 0.18, 0.12, 0);
+        this.playTone(190, 'sawtooth', 0.24, 0.12, 0.14);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 'triangle', 0.25, 0.16, i * 0.12));
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. KONTEN PEMBELAJARAN (4 MODUL RPP IPA SMP KELAS IX SEMESTER II)
+     * ============================================================================
+     */
+    const LEARNING_MODULES = [
+      {
+        id: 1,
+        code: 'MODUL 01',
+        title: 'Mengenal Penyakit Genetik & Materi Genetik',
+        objective: 'Peserta didik mampu menjelaskan pengertian penyakit genetik, membedakan gen, DNA, dan kromosom, serta memahami hubungannya dengan pewarisan sifat.',
+        sections: [
+          {
+            heading: 'Apa Itu Penyakit Genetik?',
+            body: 'Penyakit genetik adalah gangguan atau kelainan kesehatan yang disebabkan oleh perubahan (mutasi) atau kelainan pada susunan materi genetik seseorang. Berbeda dengan penyakit menular akibat bakteri atau virus, penyakit genetik berkaitan erat dengan informasi biologis yang diwariskan dari orang tua kepada keturunannya.'
+          },
+          {
+            heading: 'Mengenal Kromosom, DNA, dan Gen',
+            body: 'Di dalam inti sel (nukleus) manusia terdapat 46 buah (23 pasang) <strong>kromosom</strong> yang tersusun atas benang-benang kromatin padat. Jika benang kromosom diuraikan, kita akan menemukan molekul panjang berbentuk tangga berpilin ganda yang disebut <strong>DNA (Deoxyribonucleic Acid)</strong>. Segmen atau potongan tertentu pada DNA yang membawa kode perintah untuk membentuk sifat khusus (seperti warna kulit atau pembekuan darah) disebut <strong>Gen</strong>.'
+          },
+          {
+            heading: 'Hubungan dengan Pewarisan Sifat',
+            body: 'Setiap anak menerima setengah kromosom dari ayah (melalui sel sperma) dan setengah dari ibu (melalui sel ovum). Jika salah satu atau kedua orang tua mewariskan gen yang mengalami perubahan struktur atau fungsi, maka sifat kelainan genetik tersebut dapat muncul pada anak atau dibawa sebagai pembawa sifat (<em>carrier</em>).'
+          }
+        ],
+        diagramSVG: `
+          <svg viewBox="0 0 640 210" class="w-full max-w-2xl mx-auto rounded-2xl bg-navy-950/90 border border-electric/30 p-3">
+            <!-- Sel & Nukleus -->
+            <circle cx="85" cy="105" r="65" fill="rgba(58,134,255,0.12)" stroke="#3A86FF" stroke-width="2.5"/>
+            <circle cx="85" cy="105" r="30" fill="rgba(131,56,236,0.28)" stroke="#8338EC" stroke-width="2.5"/>
+            <text x="85" y="109" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="bold">Inti Sel</text>
+            <text x="85" y="190" text-anchor="middle" fill="#94A3B8" font-size="11">1. Sel Tubuh</text>
+
+            <path d="M155 105 L195 105" stroke="#00F5D4" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+            <!-- Kromosom -->
+            <g transform="translate(215, 45)">
+              <path d="M18 10 C32 45, 32 75, 18 110" fill="none" stroke="#00F5D4" stroke-width="9" stroke-linecap="round"/>
+              <path d="M46 10 C32 45, 32 75, 46 110" fill="none" stroke="#00F5D4" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="32" cy="60" r="6" fill="#0B132B"/>
+            </g>
+            <text x="247" y="190" text-anchor="middle" fill="#00F5D4" font-size="11" font-weight="bold">2. Kromosom</text>
+
+            <path d="M295 105 L335 105" stroke="#00F5D4" stroke-width="2.5"/>
+
+            <!-- DNA Double Helix -->
+            <g transform="translate(350, 40)">
+              <path d="M10 15 Q55 40 10 65 T10 115" fill="none" stroke="#3A86FF" stroke-width="4.5"/>
+              <path d="M55 15 Q10 40 55 65 T55 115" fill="none" stroke="#8338EC" stroke-width="4.5"/>
+              <line x1="18" y1="28" x2="47" y2="28" stroke="#00F5D4" stroke-width="2.5"/>
+              <line x1="18" y1="52" x2="47" y2="52" stroke="#00F5D4" stroke-width="2.5"/>
+              <line x1="18" y1="78" x2="47" y2="78" stroke="#00F5D4" stroke-width="2.5"/>
+              <line x1="18" y1="102" x2="47" y2="102" stroke="#00F5D4" stroke-width="2.5"/>
+            </g>
+            <text x="382" y="190" text-anchor="middle" fill="#3A86FF" font-size="11" font-weight="bold">3. Molekul DNA</text>
+
+            <path d="M430 105 L470 105" stroke="#00F5D4" stroke-width="2.5"/>
+
+            <!-- Segmen Gen -->
+            <rect x="485" y="55" width="130" height="90" rx="14" fill="rgba(0,245,212,0.12)" stroke="#00F5D4" stroke-width="2"/>
+            <text x="550" y="92" text-anchor="middle" fill="#00F5D4" font-size="13" font-weight="bold">SEGMEN GEN</text>
+            <text x="550" y="112" text-anchor="middle" fill="#E2E8F0" font-size="10">Kode Protein &amp; Sifat</text>
+            <text x="550" y="190" text-anchor="middle" fill="#00F5D4" font-size="11" font-weight="bold">4. Gen (Unit Sifat)</text>
+          </svg>
+        `,
+        example: 'Analogi Perpustakaan: Jika tubuh manusia adalah perpustakaan besar, maka <strong>Kromosom</strong> adalah rak bukunya, <strong>DNA</strong> adalah buku-buku panjang di dalamnya, dan <strong>Gen</strong> adalah bab atau resep spesifik yang mengatur warna mata, jenis rambut, serta fungsi sel darah.',
+        summary: 'Kromosom tersusun atas lilitan molekul DNA, dan segmen fungsional DNA disebut Gen. Perubahan pada susunan gen atau kromosom inilah yang memicu munculnya penyakit genetik yang dapat diwariskan.'
+      },
+      {
+        id: 2,
+        code: 'MODUL 02',
+        title: 'Jenis-Jenis Penyakit Genetik pada Manusia',
+        objective: 'Peserta didik mampu mengidentifikasi pengertian, penyebab, ciri-ciri, dan pola pewarisan dari Albinisme, Hemofilia, Talasemia, dan Buta Warna.',
+        isInteractiveCards: true,
+        diseases: [
+          {
+            name: '1. Albinisme (Albino)',
+            badge: 'Kelainan Pigmen Melanin',
+            color: 'cyan',
+            definition: 'Kelainan genetik yang menyebabkan tubuh tidak mampu memproduksi pigmen melanin dalam jumlah normal, padahal melanin berfungsi memberi warna pada kulit, rambut, dan iris mata serta melindungi kulit dari sinar UV.',
+            cause: 'Mutasi pada gen yang berperan menghasilkan enzim tirosinase untuk sintesis melanin. Diwariskan melalui gen resesif autosom (tidak terpaut kromosom seks).',
+            characteristics: 'Kulit tampak sangat putih pucat, rambut berwarna putih keperakan atau pirang terang, iris mata berwarna biru pucat atau kemerahan karena pantulan pembuluh darah, serta sangat sensitif terhadap cahaya silau (fotofobia).',
+            geneticRelation: 'Seorang anak akan mengalami albinisme jika mewarisi dua alel resesif (aa) — masing-masing satu dari ayah dan ibu yang minimal berstatus carrier (Aa).'
+          },
+          {
+            name: '2. Hemofilia',
+            badge: 'Gangguan Pembekuan Darah',
+            color: 'rose',
+            definition: 'Kelainan genetik pada sistem peredaran darah yang mengakibatkan darah sangat sukar membeku ketika terjadi luka atau cedera.',
+            cause: 'Mutasi pada gen pembentuk faktor pembekuan darah (Faktor VIII pada Hemofilia A atau Faktor IX pada Hemofilia B) yang terletak pada kromosom X.',
+            characteristics: 'Pendarahan berlangsung sangat lama meski luka tergolong kecil, mudah mengalami memar kebiruan yang luas, sering mimisan tanpa sebab jelas, serta nyeri atau bengkak pada sendi akibat pendarahan internal.',
+            geneticRelation: 'Terpaut kromosom X resesif (Xʰ). Laki-laki (XʰY) langsung menderita hemofilia karena hanya memiliki satu kromosom X, sedangkan perempuan (XᴴXʰ) umumnya menjadi pembawa sifat (carrier).'
+          },
+          {
+            name: '3. Talasemia',
+            badge: 'Kelainan Hemoglobin Darah',
+            color: 'amber',
+            definition: 'Penyakit kelainan darah bawaan yang membuat tubuh tidak mampu memproduksi protein hemoglobin (Hb) secara normal sehingga sel darah merah mudah pecah (hemolisis).',
+            cause: 'Mutasi pada gen pengatur pembentukan rantai protein globin alfa atau globin beta pada hemoglobin. Diwariskan secara autosomal resesif.',
+            characteristics: 'Anemia kronis (wajah pucat, tubuh cepat lelah dan lemas), sesak napas, perut membesar akibat pembengkakan organ limpa dan hati, serta pertumbuhan tulang wajah yang berubah pada kasus berat (talasemia mayor).',
+            geneticRelation: 'Jika kedua orang tua merupakan pembawa sifat (talasemia minor), terdapat peluang 25% pada setiap kehamilan anak akan mewarisi kedua gen kelainan dan menderita talasemia mayor.'
+          },
+          {
+            name: '4. Buta Warna (Color Blindness)',
+            badge: 'Gangguan Sel Kerucut Retina',
+            color: 'purple',
+            definition: 'Kelainan penglihatan bawaan yang menyebabkan seseorang kesulitan membedakan warna-warna tertentu, paling umum warna merah dan hijau.',
+            cause: 'Mutasi gen pada kromosom X yang mengatur pembentukan pigmen fotoreseptor pada sel kerucut (sel konus) di retina mata.',
+            characteristics: 'Tidak mampu membedakan gradasi warna merah-hijau (atau biru-kuning pada kasus langka), namun ketajaman penglihatan bentuk dan gerak tetap normal. Dapat dideteksi menggunakan tes buku Ishihara.',
+            geneticRelation: 'Terpaut kromosom X resesif (Xᶜᵇ). Lebih sering dialami laki-laki (XᶜᵇY) dibandingkan perempuan, karena perempuan membutuhkan dua alel resesif (XᶜᵇXᶜᵇ) untuk mengekspresikan buta warna.'
+          }
+        ],
+        diagramSVG: `
+          <svg viewBox="0 0 640 165" class="w-full max-w-2xl mx-auto rounded-2xl bg-navy-950/90 border border-electric/30 p-3">
+            <text x="320" y="24" text-anchor="middle" fill="#00F5D4" font-size="12" font-weight="bold">KLASIFIKASI PEWARISAN 4 PENYAKIT GENETIK UTAMA</text>
+            <!-- Autosomal -->
+            <rect x="25" y="42" width="275" height="105" rx="14" fill="rgba(58,134,255,0.14)" stroke="#3A86FF" stroke-width="2"/>
+            <text x="162" y="66" text-anchor="middle" fill="#3A86FF" font-size="12" font-weight="bold">Terpaut Kromosom Tubuh (Autosom)</text>
+            <text x="162" y="92" text-anchor="middle" fill="#F8FAFC" font-size="11">• Albinisme (Gen Resesif aa)</text>
+            <text x="162" y="114" text-anchor="middle" fill="#F8FAFC" font-size="11">• Talasemia (Gen Globin Resesif)</text>
+            <text x="162" y="135" text-anchor="middle" fill="#94A3B8" font-size="10">Peluang sama pada laki-laki &amp; perempuan</text>
+
+            <!-- Gonosomal X -->
+            <rect x="340" y="42" width="275" height="105" rx="14" fill="rgba(131,56,236,0.16)" stroke="#8338EC" stroke-width="2"/>
+            <text x="477" y="66" text-anchor="middle" fill="#C084FC" font-size="12" font-weight="bold">Terpaut Kromosom Kelamin (Kromosom X)</text>
+            <text x="477" y="92" text-anchor="middle" fill="#F8FAFC" font-size="11">• Hemofilia (Xʰ)</text>
+            <text x="477" y="114" text-anchor="middle" fill="#F8FAFC" font-size="11">• Buta Warna (Xᶜᵇ)</text>
+            <text x="477" y="135" text-anchor="middle" fill="#94A3B8" font-size="10">Lebih sering muncul pada laki-laki (XY)</text>
+          </svg>
+        `,
+        example: 'Pada pemeriksaan tes kesehatan masuk sekolah menengah kejuruan teknik elektro atau penerbangan, calon siswa menjalani <strong>Tes Ishihara</strong> untuk mendeteksi buta warna karena kemampuan membedakan warna kabel atau indikator sangat penting bagi keselamatan kerja.',
+        summary: 'Klik setiap kartu penyakit di atas untuk mempelajari keempatnya: Albinisme & Talasemia diwariskan melalui autosom, sedangkan Hemofilia & Buta Warna terpaut kromosom X.'
+      },
+      {
+        id: 3,
+        code: 'MODUL 03',
+        title: 'Penyebab dan Karakteristik Penyakit Genetik',
+        objective: 'Peserta didik mampu menganalisis penyebab perubahan materi genetik, mekanisme pewarisan sifat dari orang tua, serta dampaknya dalam kehidupan sehari-hari.',
+        sections: [
+          {
+            heading: 'Perubahan atau Variasi Materi Genetik',
+            body: 'Penyakit genetik terjadi akibat adanya perubahan urutan basa pada DNA (mutasi gen) atau perubahan jumlah maupun struktur kromosom. Perubahan ini membuat sel gagal memproduksi protein penting secara sempurna—misalnya gagal membentuk enzim melanin pada albinisme atau gagal membentuk faktor pembeku darah pada hemofilia.'
+          },
+          {
+            heading: 'Mekanisme Pewarisan dari Orang Tua ke Anak',
+            body: 'Banyak penyakit genetik bersifat <strong>resesif</strong>. Artinya, orang tua yang memiliki satu gen normal dan satu gen pembawa kelainan (<em>carrier</em>) tampak sehat secara fisik, tetapi tetap dapat mewariskan gen kelainan tersebut kepada anaknya apabila menikah dengan sesama <em>carrier</em>.'
+          },
+          {
+            heading: 'Karakteristik & Dampak dalam Kehidupan Sehari-hari',
+            body: 'Penyakit genetik memiliki ciri khas: (1) <strong>Tidak menular</strong> melalui kontak fisik, udara, atau makanan; (2) Bersifat <strong>bawaan sejak lahir</strong> (meski gejalanya ada yang baru tampak saat anak tumbuh); dan (3) Memerlukan adaptasi gaya hidup, seperti perlindungan tabir surya bagi penyandang albinisme atau kewaspadaan terhadap benturan fisik bagi penyandang hemofilia.'
+          }
+        ],
+        diagramSVG: `
+          <svg viewBox="0 0 640 195" class="w-full max-w-2xl mx-auto rounded-2xl bg-navy-950/90 border border-electric/30 p-3">
+            <text x="320" y="22" text-anchor="middle" fill="#00F5D4" font-size="11" font-weight="bold">DIAGRAM PEWARISAN SIFAT AUTOSOMAL RESESIF (CONTOH: TALASEMIA / ALBINISME)</text>
+            <!-- Parents -->
+            <rect x="130" y="38" width="140" height="36" rx="10" fill="#1C2541" stroke="#3A86FF" stroke-width="2"/>
+            <text x="200" y="60" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="bold">Ayah Carrier (Aa)</text>
+
+            <rect x="370" y="38" width="140" height="36" rx="10" fill="#1C2541" stroke="#8338EC" stroke-width="2"/>
+            <text x="440" y="60" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="bold">Ibu Carrier (Aa)</text>
+
+            <!-- Lines -->
+            <path d="M200 74 L200 95 L440 95 L440 74" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+            <line x1="320" y1="95" x2="320" y2="112" stroke="#94A3B8" stroke-width="1.8"/>
+            <line x1="95" y1="112" x2="545" y2="112" stroke="#94A3B8" stroke-width="1.8"/>
+
+            <!-- 4 Outcomes -->
+            <rect x="35" y="124" width="120" height="54" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10B981" stroke-width="1.8"/>
+            <text x="95" y="146" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="bold">25% Normal (AA)</text>
+            <text x="95" y="164" text-anchor="middle" fill="#CBD5E1" font-size="10">Tidak membawa gen</text>
+
+            <rect x="180" y="124" width="125" height="54" rx="10" fill="rgba(58,134,255,0.18)" stroke="#3A86FF" stroke-width="1.8"/>
+            <text x="242" y="146" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="bold">25% Carrier (Aa)</text>
+            <text x="242" y="164" text-anchor="middle" fill="#CBD5E1" font-size="10">Sehat, pembawa gen</text>
+
+            <rect x="330" y="124" width="125" height="54" rx="10" fill="rgba(58,134,255,0.18)" stroke="#3A86FF" stroke-width="1.8"/>
+            <text x="392" y="146" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="bold">25% Carrier (Aa)</text>
+            <text x="392" y="164" text-anchor="middle" fill="#CBD5E1" font-size="10">Sehat, pembawa gen</text>
+
+            <rect x="480" y="124" width="130" height="54" rx="10" fill="rgba(244,63,94,0.22)" stroke="#F43F5E" stroke-width="1.8"/>
+            <text x="545" y="146" text-anchor="middle" fill="#FDA4AF" font-size="11" font-weight="bold">25% Terdampak (aa)</text>
+            <text x="545" y="164" text-anchor="middle" fill="#CBD5E1" font-size="10">Menunjukkan gejala</text>
+          </svg>
+        `,
+        example: 'Di lingkungan sekolah, siswa dengan talasemia atau albinisme dapat belajar dan berprestasi sama baiknya dengan teman sebayanya. Pemahaman bahwa penyakit genetik <strong>tidak menular</strong> sangat penting agar tidak terjadi diskriminasi atau salah paham di pergaulan.',
+        summary: 'Penyakit genetik dipicu oleh perubahan materi genetik, bersifat tidak menular, dan dapat diturunkan dari orang tua yang tampak sehat apabila keduanya berstatus pembawa sifat (carrier).'
+      },
+      {
+        id: 4,
+        code: 'MODUL 04',
+        title: 'Penanganan dan Pencegahan Risiko Penyakit Genetik',
+        objective: 'Peserta didik mampu menjelaskan upaya penanganan medis, peran konseling genetik, skrining kesehatan, serta memiliki pemahaman ilmiah yang tepat mengenai batas pencegahan penyakit genetik.',
+        sections: [
+          {
+            heading: 'Fakta Ilmiah: Tidak Semua Penyakit Genetik Dapat Disembuhkan Total',
+            body: 'Karena perubahan terjadi pada kode genetik di dalam sel tubuh, sebagian besar penyakit genetik <strong>belum dapat disembuhkan secara total</strong> dengan obat biasa. Namun, kemajuan ilmu kedokteran memungkinkan pengelolaan gejala secara optimal sehingga penyandangnya dapat hidup sehat, aktif, dan produktif.'
+          },
+          {
+            heading: 'Upaya Penanganan Medis & Pengelolaan Kondisi',
+            body: 'Penanganan disesuaikan dengan jenis kelainannya: (1) <strong>Talasemia</strong> ditangani dengan transfusi darah rutin dan terapi kelasi besi untuk mencegah penumpukan zat besi; (2) <strong>Hemofilia</strong> ditangani dengan pemberian konsentrat faktor pembekuan darah serta menghindari olahraga berbenturan keras; (3) <strong>Albinisme</strong> dikelola dengan tabir surya SPF tinggi, kacamata pelindung UV, dan pemeriksaan mata berkala.'
+          },
+          {
+            heading: 'Konseling Genetik, Riwayat Keluarga & Skrining Kesehatan',
+            body: '<strong>Konseling genetik</strong> adalah layanan konsultasi dengan dokter atau ahli genetika untuk menilai risiko pewarisan kelainan berdasarkan <strong>riwayat kesehatan keluarga (pohon silsilah/pedigree)</strong> dan tes laboratorium (skrining pranikah atau skrining bayi baru lahir). Langkah ini membantu keluarga membuat perencanaan kesehatan yang bijak.'
+          }
+        ],
+        diagramSVG: `
+          <svg viewBox="0 0 640 165" class="w-full max-w-2xl mx-auto rounded-2xl bg-navy-950/90 border border-electric/30 p-3">
+            <text x="320" y="24" text-anchor="middle" fill="#00F5D4" font-size="12" font-weight="bold">4 PILAR MITIGASI RISIKO &amp; PENGELOLAAN PENYAKIT GENETIK</text>
+            <rect x="20" y="45" width="138" height="98" rx="12" fill="rgba(0,245,212,0.12)" stroke="#00F5D4" stroke-width="1.8"/>
+            <text x="89" y="72" text-anchor="middle" fill="#00F5D4" font-size="11" font-weight="bold">1. Riwayat Keluarga</text>
+            <text x="89" y="94" text-anchor="middle" fill="#E2E8F0" font-size="9.5">Pemetaan silsilah</text>
+            <text x="89" y="110" text-anchor="middle" fill="#E2E8F0" font-size="9.5">kesehatan kerabat</text>
+
+            <rect x="174" y="45" width="138" height="98" rx="12" fill="rgba(58,134,255,0.14)" stroke="#3A86FF" stroke-width="1.8"/>
+            <text x="243" y="72" text-anchor="middle" fill="#60A5FA" font-size="11" font-weight="bold">2. Skrining Medis</text>
+            <text x="243" y="94" text-anchor="middle" fill="#E2E8F0" font-size="9.5">Tes darah pembawa</text>
+            <text x="243" y="110" text-anchor="middle" fill="#E2E8F0" font-size="9.5">sifat (carrier) dini</text>
+
+            <rect x="328" y="45" width="138" height="98" rx="12" fill="rgba(131,56,236,0.16)" stroke="#8338EC" stroke-width="1.8"/>
+            <text x="397" y="72" text-anchor="middle" fill="#C084FC" font-size="11" font-weight="bold">3. Konseling Genetik</text>
+            <text x="397" y="94" text-anchor="middle" fill="#E2E8F0" font-size="9.5">Edukasi peluang &amp;</text>
+            <text x="397" y="110" text-anchor="middle" fill="#E2E8F0" font-size="9.5">keputusan medis</text>
+
+            <rect x="482" y="45" width="138" height="98" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10B981" stroke-width="1.8"/>
+            <text x="551" y="72" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="bold">4. Terapi &amp; Adaptasi</text>
+            <text x="551" y="94" text-anchor="middle" fill="#E2E8F0" font-size="9.5">Kontrol rutin dokter</text>
+            <text x="551" y="110" text-anchor="middle" fill="#E2E8F0" font-size="9.5">&amp; perlindungan diri</text>
+          </svg>
+        `,
+        example: 'Program skrining talasemia sebelum menikah membantu pasangan mengetahui apakah keduanya berstatus <em>carrier</em> talasemia minor. Dengan informasi medis yang akurat sejak awal, risiko lahirnya anak dengan talasemia mayor dapat diantisipasi melalui konsultasi dokter.',
+        summary: 'Meski tidak semua kelainan genetik dapat dicegah atau disembuhkan total, pemeriksaan kesehatan, pemetaan riwayat keluarga, konseling genetik, dan terapi medis rutin mampu menurunkan risiko serta menjaga kualitas hidup.'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. LEARNING CHECK QUESTIONS (5 SOAL PENGUATAN SEBELUM GAME)
+     * ============================================================================
+     */
+    const LEARNING_CHECK_QUESTIONS = [
+      {
+        topic: 'Hubungan Gen, DNA, dan Kromosom',
+        question: 'Urutan tingkatan struktur materi genetik dari ukuran yang paling besar hingga unit fungsional terkecil di dalam inti sel adalah...',
+        options: [
+          'Kromosom → DNA → Gen',
+          'Gen → DNA → Kromosom',
+          'DNA → Gen → Kromosom',
+          'Gen → Kromosom → DNA'
+        ],
+        answerIndex: 0,
+        explanation: 'Kromosom merupakan struktur padat terbesar di dalam inti sel yang tersusun atas lilitan benang DNA, sedangkan potongan segmen DNA yang mengkode sifat tertentu disebut Gen.'
+      },
+      {
+        topic: 'Pengertian Penyakit Genetik',
+        question: 'Pernyataan yang paling tepat mengenai sifat penyakit genetik adalah...',
+        options: [
+          'Disebabkan oleh infeksi virus yang ditularkan melalui udara',
+          'Disebabkan oleh perubahan susunan gen atau kromosom dan tidak menular',
+          'Hanya dapat muncul apabila seseorang kurang mengonsumsi vitamin',
+          'Dapat menular jika menggunakan peralatan makan yang sama'
+        ],
+        answerIndex: 1,
+        explanation: 'Penyakit genetik terjadi akibat mutasi atau kelainan pada materi genetik (DNA/kromosom) dan sama sekali tidak menular melalui kontak fisik maupun lingkungan.'
+      },
+      {
+        topic: 'Contoh Penyakit Genetik',
+        question: 'Kelainan genetik yang menyebabkan tubuh kekurangan pigmen melanin sehingga kulit dan rambut tampak sangat pucat serta mata sensitif terhadap cahaya adalah...',
+        options: [
+          'Hemofilia',
+          'Talasemia',
+          'Albinisme',
+          'Buta Warna'
+        ],
+        answerIndex: 2,
+        explanation: 'Albinisme disebabkan oleh mutasi gen yang menghambat pembentukan pigmen melanin pada kulit, rambut, dan iris mata.'
+      },
+      {
+        topic: 'Penyebab Penyakit Genetik',
+        question: 'Mengapa kelainan hemofilia dan buta warna lebih banyak dijumpai pada anak laki-laki dibandingkan anak perempuan?',
+        options: [
+          'Karena laki-laki memiliki dua kromosom X yang saling melemahkan',
+          'Karena gen penyebabnya terpaut kromosom X resesif, dan laki-laki hanya punya satu kromosom X (XY)',
+          'Karena gen penyebabnya terpaut kromosom Y yang hanya dimiliki laki-laki',
+          'Karena sel darah merah laki-laki tidak memiliki inti sel'
+        ],
+        answerIndex: 1,
+        explanation: 'Hemofilia dan buta warna terpaut kromosom X resesif. Laki-laki (XY) hanya memiliki satu kromosom X sehingga satu alel resesif sudah cukup memunculkan sifat kelainan tersebut.'
+      },
+      {
+        topic: 'Penanganan dan Pencegahan Risiko',
+        question: 'Langkah paling bijak untuk mengetahui risiko pewarisan kelainan genetik dalam keluarga sebelum merencanakan keturunan adalah...',
+        options: [
+          'Mengonsumsi antibiotik dosis tinggi secara rutin',
+          'Menghindari interaksi dengan penyandang kelainan genetik',
+          'Melakukan skrining kesehatan dan konseling genetik dengan menelusuri riwayat keluarga',
+          'Melakukan olahraga berat setiap hari agar gen berubah menjadi normal'
+        ],
+        answerIndex: 2,
+        explanation: 'Skrining medis dan konseling genetik membantu pasangan memahami riwayat kesehatan keluarga serta peluang pewarisan sifat secara ilmiah.'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. BANK SOAL UTAMA (52 SOAL AKURAT IPA SMP KELAS IX)
+     *    - 22 Pilihan Ganda Konsep (quiz)
+     *    - 10 Identifikasi Penyakit (quiz / case)
+     *    - 10 Analisis Kasus (case)
+     *    - 10 Penanganan & Pencegahan Risiko (challenge)
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // --- BAGIAN A: 22 SOAL PILIHAN GANDA KONSEP GENETIKA ---
+      {
+        id: 'Q01', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Molekul berbentuk tangga berpilin ganda (double helix) yang menyimpan informasi genetik makhluk hidup disebut...',
+        options: ['DNA (Deoxyribonucleic Acid)', 'Hemoglobin', 'Enzim Tirosinase', 'Sitoplasma'],
+        answer: 0,
+        explanation: 'DNA memiliki struktur double helix (untai ganda berpilin) yang tersusun atas nukleotida sebagai penyimpan cetak biru sifat makhluk hidup.'
+      },
+      {
+        id: 'Q02', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Berapa jumlah total kromosom yang terdapat di dalam setiap sel tubuh (sel somatik) manusia normal?',
+        options: ['46 buah (23 pasang)', '23 buah (11,5 pasang)', '44 buah (22 pasang)', '48 buah (24 pasang)'],
+        answer: 0,
+        explanation: 'Sel tubuh manusia normal memiliki 46 kromosom (23 pasang), terdiri dari 22 pasang autosom dan 1 pasang gonosom (XX atau XY).'
+      },
+      {
+        id: 'Q03', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Segmen atau potongan tertentu pada untai DNA yang membawa kode perintah untuk menentukan sifat khusus disebut...',
+        options: ['Gen', 'Sentromer', 'Ribosom', 'Membran Inti'],
+        answer: 0,
+        explanation: 'Gen adalah unit fungsional pewarisan sifat berupa segmen DNA yang mengkode pembentukan protein tertentu.'
+      },
+      {
+        id: 'Q04', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Seseorang yang memiliki satu gen normal dan satu gen resesif kelainan genetik sehingga tampak sehat tetapi dapat mewariskannya kepada anak disebut...',
+        options: ['Carrier (Pembawa Sifat)', 'Resipien Universal', 'Mutagen Aktif', 'Homozigot Dominan'],
+        answer: 0,
+        explanation: 'Carrier adalah individu heterozigot (misalnya Aa atau XᴴXʰ) yang tidak menunjukkan gejala penyakit namun membawa alel kelainan.'
+      },
+      {
+        id: 'Q05', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Susunan kromosom kelamin (gonosom) pada laki-laki dan perempuan manusia secara berturut-turut adalah...',
+        options: ['XY dan XX', 'XX dan XY', 'XO dan XX', 'YY dan XX'],
+        answer: 0,
+        explanation: 'Laki-laki memiliki pasangan kromosom seks XY, sedangkan perempuan memiliki pasangan kromosom seks XX.'
+      },
+      {
+        id: 'Q06', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Perubahan urutan basa nitrogen pada DNA yang dapat mengubah fungsi protein yang dihasilkan disebut...',
+        options: ['Mutasi Gen', 'Metamorfosis', 'Adaptasi Morfologi', 'Osmosis Sel'],
+        answer: 0,
+        explanation: 'Mutasi gen adalah perubahan pada struktur kimia atau urutan basa DNA yang dapat memicu munculnya variasi atau kelainan sifat.'
+      },
+      {
+        id: 'Q07', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Kelainan genetik yang gen penyebabnya terletak pada kromosom tubuh (bukan kromosom kelamin) disebut kelainan...',
+        options: ['Autosomal', 'Gonosomal', 'Somatik Sesaat', 'Infeksius'],
+        answer: 0,
+        explanation: 'Kelainan autosomal disebabkan oleh gen pada autosom (kromosom nomor 1 sampai 22) sehingga peluangnya sama pada laki-laki maupun perempuan.'
+      },
+      {
+        id: 'Q08', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Manakah pasangan penyakit genetik berikut yang keduanya diwariskan melalui kromosom kelamin X (terpaut seks)?',
+        options: ['Hemofilia dan Buta Warna', 'Albinisme dan Talasemia', 'Albinisme dan Hemofilia', 'Talasemia dan Buta Warna'],
+        answer: 0,
+        explanation: 'Hemofilia dan buta warna sama-sama disebabkan oleh alel resesif yang terpaut pada kromosom X.'
+      },
+      {
+        id: 'Q09', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Manakah pasangan penyakit genetik berikut yang keduanya diwariskan secara autosomal resesif?',
+        options: ['Albinisme dan Talasemia', 'Hemofilia dan Buta Warna', 'Hemofilia dan Albinisme', 'Buta Warna dan Talasemia'],
+        answer: 0,
+        explanation: 'Albinisme dan talasemia terletak pada autosom sehingga dapat diwariskan secara seimbang kepada anak laki-laki maupun perempuan.'
+      },
+      {
+        id: 'Q10', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Di bagian organel sel manakah kromosom manusia tersimpan?',
+        options: ['Nukleus (Inti Sel)', 'Vakuola', 'Dinding Sel', 'Kloroplas'],
+        answer: 0,
+        explanation: 'Pada sel eukariotik manusia, kromosom terlindungi di dalam membran inti sel (nukleus).'
+      },
+      {
+        id: 'Q11', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Jika seorang ibu normal homozigot (XᴴXᴴ) menikah dengan ayah penderita hemofilia (XʰY), bagaimana status anak laki-laki mereka?',
+        options: ['Semua anak laki-laki normal (XᴴY)', 'Semua anak laki-laki hemofilia (XʰY)', '50% anak laki-laki hemofilia', 'Semua anak laki-laki menjadi carrier'],
+        answer: 0,
+        explanation: 'Anak laki-laki menerima kromosom Y dari ayah dan kromosom Xᴴ normal dari ibu, sehingga seluruh anak laki-lakinya normal (XᴴY).'
+      },
+      {
+        id: 'Q12', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Pada persilangan ibu carrier buta warna (XᶜᵇX) dengan ayah normal (XY), berapa persentase peluang anak laki-laki yang mengalami buta warna?',
+        options: ['50% dari anak laki-laki', '0% dari anak laki-laki', '100% dari anak laki-laki', '75% dari anak laki-laki'],
+        answer: 0,
+        explanation: 'Anak laki-laki bisa menerima Xᶜᵇ (buta warna) atau X normal dari ibunya, sehingga peluangnya 50% di antara anak laki-laki.'
+      },
+      {
+        id: 'Q13', type: 'quiz', category: 'Karakteristik Penyakit Genetik',
+        question: 'Sifat dominan pada pewarisan genetik berarti...',
+        options: [
+          'Sifat tersebut tetap muncul meskipun hanya diwarisi satu alel dari salah satu orang tua',
+          'Sifat tersebut hanya muncul jika kedua orang tua menderita sakit berat',
+          'Sifat tersebut pasti hilang ketika anak beranjak dewasa',
+          'Sifat tersebut hanya dimiliki oleh sel darah putih'
+        ],
+        answer: 0,
+        explanation: 'Alel dominan (huruf kapital) mampu menutupi ekspresi alel resesif pasangannya dalam kondisi heterozigot.'
+      },
+      {
+        id: 'Q14', type: 'quiz', category: 'Karakteristik Penyakit Genetik',
+        question: 'Sifat resesif pada kelainan autosomal seperti albinisme baru akan tampak sebagai gejala apabila individu memiliki genotipe...',
+        options: ['Homozigot resesif (aa)', 'Homozigot dominan (AA)', 'Heterozigot (Aa)', 'Hemizigot (AY)'],
+        answer: 0,
+        explanation: 'Kelainan autosomal resesif hanya muncul apabila kedua alel yang diwarisi bersifat resesif (aa).'
+      },
+      {
+        id: 'Q15', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Protein penting di dalam sel darah merah yang terganggu pembentukannya pada penderita talasemia adalah...',
+        options: ['Hemoglobin', 'Keratin', 'Melanin', 'Kolagen'],
+        answer: 0,
+        explanation: 'Talasemia mengganggu sintesis rantai globin pada hemoglobin sehingga pengikatan oksigen dan usia sel darah merah menurun drastis.'
+      },
+      {
+        id: 'Q16', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Pigmen alami yang berfungsi memberi warna pada kulit, rambut, dan mata sekaligus melindungi dari radiasi sinar ultraviolet adalah...',
+        options: ['Melanin', 'Bilirubin', 'Klorofil', 'Fibrinogen'],
+        answer: 0,
+        explanation: 'Melanin diproduksi oleh sel melanosit dan berperan vital melindungi DNA sel kulit dari radiasi sinar UV matahari.'
+      },
+      {
+        id: 'Q17', type: 'quiz', category: 'Konsep Dasar Genetika',
+        question: 'Bagian mata yang mengalami gangguan pigmen fotoreseptor pada penyandang buta warna adalah...',
+        options: ['Sel kerucut (sel konus) pada retina', 'Kornea mata bagian luar', 'Lensa mata', 'Kelopak mata'],
+        answer: 0,
+        explanation: 'Sel kerucut (konus) pada retina berfungsi menangkap spektrum warna merah, hijau, dan biru.'
+      },
+      {
+        id: 'Q18', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Berapa jumlah kromosom yang disumbangkan oleh sel sperma ayah saat membuahi sel ovum ibu?',
+        options: ['23 kromosom (haploid)', '46 kromosom (diploid)', '12 kromosom', '92 kromosom'],
+        answer: 0,
+        explanation: 'Sel gamet (sperma dan ovum) bersifat haploid (n = 23) agar saat fertilisasi terbentuk zigot diploid (2n = 46).'
+      },
+      {
+        id: 'Q19', type: 'quiz', category: 'Karakteristik Penyakit Genetik',
+        question: 'Alat diagnostik sederhana berupa kartu lingkaran titik-titik berwarna dengan angka tersembunyi untuk mendeteksi buta warna disebut...',
+        options: ['Tes Ishihara', 'Stetoskop', 'Elektrokardiogram', 'Spirometer'],
+        answer: 0,
+        explanation: 'Tes Ishihara menggunakan pelat titik warna pseudoisokromatik untuk mendeteksi defisiensi penglihatan warna merah-hijau.'
+      },
+      {
+        id: 'Q20', type: 'quiz', category: 'Karakteristik Penyakit Genetik',
+        question: 'Mengapa penyandang hemofilia sering mengalami memar kebiruan yang lebar meskipun hanya terbentur ringan?',
+        options: [
+          'Darah di bawah kulit terus merembes karena kekurangan faktor pembekuan darah',
+          'Kulit penyandang hemofilia tidak memiliki lapisan epidermis',
+          'Sel darah putih menyerang pembuluh darah kapiler',
+          'Pigmen melanin berubah menjadi warna biru'
+        ],
+        answer: 0,
+        explanation: 'Kekurangan Faktor VIII atau IX memperlambat pembentukan benang fibrin sehingga perdarahan kapiler bawah kulit berlangsung lebih lama.'
+      },
+      {
+        id: 'Q21', type: 'quiz', category: 'Pewarisan Sifat',
+        question: 'Peta silsilah keluarga yang digunakan ahli genetika untuk melacak pola pewarisan kelainan dari generasi ke generasi disebut...',
+        options: ['Pedigree (Peta Silsilah)', 'Kariotipe', ' Kromatogram', 'Elektroforesis'],
+        answer: 0,
+        explanation: 'Pedigree (peta silsilah) memetakan anggota keluarga yang normal, carrier, maupun terdampak untuk menentukan pola pewarisan sifat.'
+      },
+      {
+        id: 'Q22', type: 'quiz', category: 'Karakteristik Penyakit Genetik',
+        question: 'Perbedaan utama antara talasemia minor dan talasemia mayor adalah...',
+        options: [
+          'Talasemia minor hanya membawa 1 gen kelainan dan biasanya tanpa gejala berat, sedangkan mayor membawa 2 gen kelainan',
+          'Talasemia minor menular lewat udara, sedangkan mayor tidak menular',
+          'Talasemia minor hanya menyerang orang dewasa, sedangkan mayor hanya pada lansia',
+          'Talasemia minor disebabkan bakteri, sedangkan mayor disebabkan virus'
+        ],
+        answer: 0,
+        explanation: 'Penyandang talasemia minor bersifat heterozigot (carrier) dengan anemia ringan atau tanpa gejala, sedangkan talasemia mayor membutuhkan transfusi rutin.'
+      },
+
+      // --- BAGIAN B: 10 SOAL IDENTIFIKASI PENYAKIT GENETIK ---
+      {
+        id: 'ID01', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Identifikasi penyakit: Kelainan bawaan akibat kekurangan enzim penghasil melanin sehingga seluruh rambut berwarna putih pucat dan mata sangat silau terkena cahaya matahari.',
+        options: ['Albinisme', 'Hemofilia', 'Talasemia', 'Anemia Defisiensi Besi'],
+        answer: 0,
+        explanation: 'Ciri khas tidak terbentuknya pigmen melanin pada rambut, kulit, dan iris mata merupakan karakteristik utama Albinisme.'
+      },
+      {
+        id: 'ID02', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Identifikasi penyakit: Kelainan darah genetik terpaut kromosom X yang membuat luka sayat kecil sekalipun mengeluarkan darah dalam waktu sangat lama.',
+        options: ['Hemofilia', 'Albinisme', 'Buta Warna', 'Leukemia'],
+        answer: 0,
+        explanation: 'Hemofilia ditandai oleh kegagalan kaskade pembekuan darah akibat defisiensi Faktor VIII atau Faktor IX.'
+      },
+      {
+        id: 'ID03', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Identifikasi penyakit: Kelainan genetik pada pembentukan rantai protein globin hemoglobin yang menyebabkan sel darah merah mudah rapuh dan penderita mengalami anemia kronis.',
+        options: ['Talasemia', 'Hemofilia', 'Albinisme', 'Hipertensi'],
+        answer: 0,
+        explanation: 'Talasemia menyebabkan umur eritrosit jauh lebih singkat dari normal (120 hari) sehingga memicu anemia berat dan pembesaran limpa.'
+      },
+      {
+        id: 'ID04', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Identifikasi penyakit: Kelainan genetik pada sel kerucut retina yang menyebabkan penderita tertukar saat membedakan lampu lalu lintas warna merah dan hijau.',
+        options: ['Buta Warna', 'Miopi (Rabun Jauh)', 'Katarak', 'Albinisme Okuler'],
+        answer: 0,
+        explanation: 'Ketidakmampuan sel konus retina merespons panjang gelombang cahaya merah dan hijau adalah ciri buta warna parsial (deuteranopia/protanopia).'
+      },
+      {
+        id: 'ID05', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Seorang anak laki-laki memiliki ibu yang normal carrier (XᴴXʰ) dan ayah normal (XᴴY). Saat terjatuh di lapangan, lututnya membengkak akibat perdarahan dalam sendi. Kelainan yang dialami anak tersebut adalah...',
+        options: ['Hemofilia', 'Talasemia Minor', 'Albinisme', 'Buta Warna Total'],
+        answer: 0,
+        explanation: 'Perdarahan sendi (hemartrosis) pada anak laki-laki yang mewarisi kromosom Xʰ dari ibu carrier merupakan gejala klasik Hemofilia.'
+      },
+      {
+        id: 'ID06', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Hasil pemeriksaan laboratorium menunjukkan kadar hemoglobin rendah, ukuran sel darah merah kecil-kecil (mikrositik), dan kedua orang tua tercatat sebagai pembawa sifat. Kelainan ini adalah...',
+        options: ['Talasemia', 'Hemofilia A', 'Buta Warna', 'Albinisme'],
+        answer: 0,
+        explanation: 'Kombinasi anemia mikrositik herediter dan status carrier pada kedua orang tua mengarah pada diagnosis Talasemia.'
+      },
+      {
+        id: 'ID07', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Kelainan genetik yang tidak memengaruhi kecerdasan maupun usia harapan hidup, namun membatasi pilihan profesi tertentu seperti pilot atau teknisi kelistrikan adalah...',
+        options: ['Buta Warna', 'Talasemia Mayor', 'Hemofilia Berat', 'Anemia Aplastik'],
+        answer: 0,
+        explanation: 'Penyandang buta warna memiliki kesehatan fisik umum yang normal, namun membutuhkan akomodasi dalam pekerjaan yang bergantung pada kode warna.'
+      },
+      {
+        id: 'ID08', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Kelainan genetik yang memiliki risiko tinggi mengalami luka bakar matahari (sunburn) serta kanker kulit apabila beraktivitas di luar ruangan tanpa tabir surya adalah...',
+        options: ['Albinisme', 'Hemofilia', 'Talasemia', 'Buta Warna'],
+        answer: 0,
+        explanation: 'Ketiadaan pigmen melanin menghilangkan pelindung alami kulit terhadap radiasi sinar ultraviolet.'
+      },
+      {
+        id: 'ID09', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Penyakit genetik yang membutuhkan pemantauan kadar feritin (zat besi) secara rutin akibat efek transfusi sel darah merah berulang adalah...',
+        options: ['Talasemia Mayor', 'Buta Warna', 'Albinisme', 'Hemofilia Ringan'],
+        answer: 0,
+        explanation: 'Transfusi darah rutin pada talasemia mayor dapat menimbulkan penumpukan zat besi sehingga diperlukan terapi kelasi besi.'
+      },
+      {
+        id: 'ID10', type: 'quiz', category: 'Identifikasi Penyakit Genetik',
+        question: 'Kelainan yang disebabkan alel resesif pada kromosom X sehingga seorang ayah yang menderita kelainan ini TIDAK akan mewariskannya kepada anak laki-lakinya, melainkan menjadikan semua anak perempuannya carrier adalah...',
+        options: ['Hemofilia dan Buta Warna', 'Albinisme dan Talasemia', 'Talasemia saja', 'Albinisme saja'],
+        answer: 0,
+        explanation: 'Ayah selalu memberikan kromosom Y kepada anak laki-laki dan kromosom X (yang membawa alel resesif) kepada anak perempuan.'
+      },
+
+      // --- BAGIAN C: 10 SOAL ANALISIS KASUS (CASE STUDY) ---
+      {
+        id: 'CS01', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Sepasang suami istri memiliki warna kulit dan rambut normal. Namun, anak pertama mereka lahir dengan ciri albinisme (kulit putih pucat dan rambut pirang keperakan). Bagaimana analisis genetik yang paling tepat?',
+        options: [
+          'Kedua orang tua merupakan pembawa sifat (carrier) heterozigot (Aa) yang masing-masing mewariskan alel resesif (a)',
+          'Salah satu orang tua pasti berbohong karena orang tua normal tidak mungkin punya anak albino',
+          'Anak tersebut tertular albinisme dari lingkungan rumah sakit saat dilahirkan',
+          'Mutasi terjadi karena ibu kurang mengonsumsi susu selama masa kehamilan'
+        ],
+        answer: 0,
+        explanation: 'Pada pewarisan autosomal resesif (Aa × Aa), terdapat peluang 25% anak mewarisi genotipe homozigot resesif (aa) meski kedua orang tuanya tampak normal.'
+      },
+      {
+        id: 'CS02', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Bima adalah siswa kelas IX yang menyandang hemofilia. Saat pelajaran PJOK berlangsung, teman-teman Bima ragu mengajaknya bermain sepak bola. Sikap dan analisis ilmiah yang paling tepat adalah...',
+        options: [
+          'Mengajak Bima berpartisipasi dalam aktivitas olahraga ringan non-kontak fisik (seperti jalan cepat atau senam) agar terhindar dari cedera benturan',
+          'Menjauhi Bima karena hemofilia dapat menular melalui keringat saat berolahraga',
+          'Meminta Bima bermain sebagai penjaga gawang agar lebih sering menangkap bola keras',
+          'Melarang Bima keluar dari ruang kelas selamanya selama jam sekolah'
+        ],
+        answer: 0,
+        explanation: 'Hemofilia tidak menular, tetapi benturan fisik keras berisiko memicu perdarahan internal. Aktivitas fisik ringan yang aman tetap dianjurkan.'
+      },
+      {
+        id: 'CS03', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Dina memiliki ayah yang buta warna (XᶜᵇY), sedangkan ibu Dina normal dan tidak memiliki riwayat buta warna di keluarganya (XX). Dina menikah dengan pria normal (XY). Bagaimana peluang anak laki-laki Dina mengalami buta warna?',
+        options: [
+          '50% dari anak laki-laki Dina berpeluang buta warna karena Dina mewarisi gen carrier (XᶜᵇX) dari ayahnya',
+          '0% karena ayah Dina yang buta warna tidak mewariskan kromosom X kepada Dina',
+          '100% semua anak Dina baik laki-laki maupun perempuan pasti buta warna',
+          '0% karena penyakit buta warna hanya diturunkan dari garis keturunan ibu'
+        ],
+        answer: 0,
+        explanation: 'Dina pasti menerima kromosom Xᶜᵇ dari ayahnya sehingga Dina berstatus carrier (XᶜᵇX). Saat menikah dengan pria normal (XY), 50% anak laki-lakinya berpeluang menerima Xᶜᵇ.'
+      },
+      {
+        id: 'CS04', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Hasil skrining kesehatan pranikah menunjukkan bahwa Andi dan Sari sama-sama berstatus pembawa sifat talasemia minor. Apa konsekuensi genetik jika mereka menikah?',
+        options: [
+          'Pada setiap kehamilan terdapat peluang 25% anak lahir dengan talasemia mayor, 50% carrier, dan 25% normal',
+          'Seluruh anak mereka dipastikan 100% menderita talasemia mayor yang berat',
+          'Anak laki-laki akan normal seluruhnya sedangkan anak perempuan pasti sakit',
+          'Tidak ada risiko apa pun karena talasemia minor tidak dapat diwariskan'
+        ],
+        answer: 0,
+        explanation: 'Persilangan dua individu carrier autosomal resesif menghasilkan rasio 1 Normal (25%) : 2 Carrier (50%) : 1 Terdampak/Mayor (25%).'
+      },
+      {
+        id: 'CS05', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Seorang siswa penyandang albinisme sering mengeluh matanya perih dan tulisan di papan tulis tampak silau saat duduk dekat jendela kelas. Solusi berbasis sains yang tepat adalah...',
+        options: [
+          'Memindahkan tempat duduknya menjauhi silau cahaya langsung dan mengizinkannya memakai kacamata filter UV',
+          'Memberikan obat tetes mata antibiotik setiap jam agar pigmen irisnya bertambah',
+          'Memintanya menutup mata selama pelajaran berlangsung agar retina beristirahat',
+          'Mengganti warna papan tulis menjadi putih terang dengan spidol kuning'
+        ],
+        answer: 0,
+        explanation: 'Iris mata penyandang albinisme kekurangan melanin sehingga cahaya masuk berlebihan (fotofobia). Mengurangi paparan silau dan memakai pelindung UV sangat membantu.'
+      },
+      {
+        id: 'CS06', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Dalam sebuah keluarga, kakek dari pihak ibu menderita hemofilia, sedangkan ibu dan ayah tampak sehat. Anak laki-laki mereka didiagnosis hemofilia. Mengapa kelainan ini tampak "melompati" satu generasi?',
+        options: [
+          'Karena ibu mewarisi alel resesif Xʰ dari kakek sebagai carrier sehat, lalu menurunkannya kepada anak laki-lakinya',
+          'Karena gen hemofilia menghilang saat ibu dewasa dan muncul kembali secara acak',
+          'Karena kakek menularkan virus hemofilia kepada cucunya saat mengasuh',
+          'Karena ayah menyumbangkan kromosom Y yang membawa gen hemofilia'
+        ],
+        answer: 0,
+        explanation: 'Pola pewarisan criss-cross inheritance pada gen resesif terpaut X membuat sifat dari kakek dibawa secara tersembunyi oleh anak perempuan (carrier) lalu muncul pada cucu laki-laki.'
+      },
+      {
+        id: 'CS07', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Seorang pasien talasemia mayor yang rutin menerima transfusi sel darah merah mengalami kelelahan dan gangguan fungsi hati akibat penumpukan zat besi. Mengapa zat besi bisa menumpuk?',
+        options: [
+          'Sel darah merah donor yang hancur melepaskan zat besi dari hemoglobin, sementara tubuh tidak punya mekanisme alami membuang kelebihan zat besi',
+          'Pasien terlalu banyak mengonsumsi sayuran hijau setiap hari',
+          'Transfusi darah mengubah zat besi menjadi logam berat berbahaya',
+          'Ginjal pasien menyerap kembali seluruh zat besi dari urine'
+        ],
+        answer: 0,
+        explanation: 'Setiap kantong darah mengandung zat besi tinggi; pemecahan eritrosit berulang menyebabkan kelebihan zat besi (iron overload) sehingga butuh obat pengikat besi (kelasi).'
+      },
+      {
+        id: 'CS08', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Pada praktikum biologi, siswa mengamati grafik presentasi dengan warna merah dan hijau yang berdekatan. Salah satu siswa tidak dapat membedakan kedua batang grafik tersebut. Rekomendasi desain inklusif yang tepat adalah...',
+        options: [
+          'Menambahkan pola arsiran/label teks serta memilih kontras warna ramah buta warna (seperti biru dan oranye)',
+          'Memperbesar ukuran layar proyektor hingga dua kali lipat tanpa mengubah warna',
+          'Meminta siswa tersebut menghafal posisi batang grafik dari kiri ke kanan',
+          'Mengganti warna merah menjadi merah tua dan hijau menjadi hijau tua'
+        ],
+        answer: 0,
+        explanation: 'Kombinasi kontras biru-oranye serta penambahan label atau pola tekstur membuat informasi visual tetap terbaca jelas oleh penyandang buta warna merah-hijau.'
+      },
+      {
+        id: 'CS09', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Dua saudara kandung memiliki orang tua yang keduanya carrier albinisme. Kakak pertama lahir normal tanpa albinisme. Apakah adik kedua pasti terhindar dari albinisme?',
+        options: [
+          'Tidak pasti; setiap kehamilan merupakan peristiwa peluang independen yang tetap memiliki risiko 25% albinisme',
+          'Ya, pasti aman karena jatah 25% risiko sudah terlewati pada anak pertama',
+          'Ya, anak kedua pasti menjadi carrier tanpa kemungkinan terkena albinisme',
+          'Tidak, anak kedua justru memiliki risiko 100% terkena albinisme'
+        ],
+        answer: 0,
+        explanation: 'Peluang genetik (25%) berlaku independen pada setiap proses pembuahan, mirip seperti melempar koin yang peluangnya tidak bergantung pada lemparan sebelumnya.'
+      },
+      {
+        id: 'CS10', type: 'case', category: 'Analisis Kasus Genetika',
+        question: 'KASUS: Seorang remaja mengalami mimisan yang sulit berhenti setelah cabut gigi di dokter gigi. Setelah ditelusuri, paman dari pihak ibunya juga memiliki riwayat serupa. Pemeriksaan lanjutan yang paling relevan adalah...',
+        options: [
+          'Pemeriksaan kadar faktor pembekuan darah (Faktor VIII dan IX) untuk mengevaluasi kemungkinan hemofilia',
+          'Tes Ishihara untuk memeriksa sensitivitas sel kerucut retina',
+          'Pemeriksaan kadar pigmen melanin pada folikel rambut',
+          'Rontgen tulang belakang untuk mendeteksi kelainan postur'
+        ],
+        answer: 0,
+        explanation: 'Riwayat perdarahan memanjang pasca tindakan medis disertai riwayat keluarga maternal mengindikasikan perlunya uji faktor koagulasi darah.'
+      },
+
+      // --- BAGIAN D: 10 SOAL PENANGANAN & PENCEGAHAN RISIKO (CHALLENGE) ---
+      {
+        id: 'CH01', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN MEDIS: Mengapa edukasi IPA menekankan bahwa sebagian besar penyakit genetik belum dapat disembuhkan secara total dengan obat-obatan biasa?',
+        options: [
+          'Karena kelainan bersumber dari kode genetik (DNA) yang terdapat di dalam miliaran sel tubuh sejak zigot terbentuk',
+          'Karena dokter belum mengetahui jenis vitamin yang tepat untuk membunuh gen rusak',
+          'Karena penyakit genetik selalu bermutasi menjadi penyakit menular setiap tahun',
+          'Karena obat-obatan modern tidak dapat masuk ke dalam sistem peredaran darah'
+        ],
+        answer: 0,
+        explanation: 'Cetak biru genetik berada di dalam inti hampir seluruh sel tubuh, sehingga penanganan berfokus pada pengelolaan gejala, terapi pengganti, dan pencegahan risiko.'
+      },
+      {
+        id: 'CH02', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN MITIGASI: Apa tujuan utama layanan Konseling Genetik bagi pasangan atau keluarga yang memiliki riwayat kelainan bawaan?',
+        options: [
+          'Memberikan informasi ilmiah akurat mengenai peluang pewarisan sifat, pemeriksaan skrining, dan opsi perencanaan kesehatan keluarga',
+          'Menghapus seluruh gen resesif di dalam tubuh orang tua secara instan sebelum menikah',
+          'Memaksa pasangan untuk membatalkan pernikahan tanpa pemeriksaan medis apa pun',
+          'Menjamin bahwa anak yang lahir pasti memiliki sifat unggul sesuai keinginan orang tua'
+        ],
+        answer: 0,
+        explanation: 'Konseling genetik bersifat edukatif dan suportif agar keluarga memahami risiko medis berdasarkan data silsilah dan tes laboratorium.'
+      },
+      {
+        id: 'CH03', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN TERAPI: Kombinasi penanganan medis utama yang diperlukan oleh penyandang Talasemia Mayor agar tetap dapat tumbuh dan beraktivitas normal adalah...',
+        options: [
+          'Transfusi sel darah merah secara berkala disertai terapi kelasi besi',
+          'Penggunaan tabir surya SPF 50 dan kacamata hitam setiap keluar rumah',
+          'Suntikan hormon pertumbuhan dan latihan angkat beban berat',
+          'Konsumsi antibiotik spektrum luas setiap minggu'
+        ],
+        answer: 0,
+        explanation: 'Transfusi darah menjaga kadar hemoglobin tetap aman, sedangkan terapi kelasi besi membuang kelebihan zat besi akibat transfusi berulang.'
+      },
+      {
+        id: 'CH04', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN PENCEGAHAN: Mengapa mencatat dan memahami riwayat kesehatan keluarga (family health history) sangat dianjurkan dalam dunia kesehatan modern?',
+        options: [
+          'Membantu dokter mendeteksi potensi pembawa sifat (carrier) lebih dini sehingga skrining dan pencegahan risiko dapat dilakukan tepat waktu',
+          'Agar seseorang dapat menyalahkan anggota keluarga apabila jatuh sakit',
+          'Karena riwayat keluarga dapat mengubah susunan kromosom menjadi 48 buah',
+          'Untuk menggantikan seluruh fungsi pemeriksaan laboratorium rumah sakit'
+        ],
+        answer: 0,
+        explanation: 'Pemetaan riwayat kesehatan keluarga merupakan langkah awal paling efektif dan hemat biaya untuk mengidentifikasi pola pewarisan penyakit genetik.'
+      },
+      {
+        id: 'CH05', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN PENANGANAN: Tindakan pertolongan pertama dan penanganan medis jangka panjang yang tepat bagi penyandang Hemofilia adalah...',
+        options: [
+          'Memberikan konsentrat faktor pembekuan darah sesuai anjuran dokter serta melindungi sendi dari benturan keras',
+          'Melakukan pijat urut keras pada bagian sendi yang membengkak akibat perdarahan',
+          'Mengonsumsi obat pengencer darah seperti aspirin saat mengalami nyeri',
+          'Melakukan donor darah rutin setiap bulan untuk mengurangi volume darah'
+        ],
+        answer: 0,
+        explanation: 'Penyandang hemofilia memerlukan terapi pengganti faktor koagulasi dan wajib menghindari obat pengencer darah (aspirin) serta pemijatan keras pada area memar.'
+      },
+      {
+        id: 'CH06', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN PERLINDUNGAN DIRI: Tiga langkah perawatan harian yang wajib diterapkan penyandang Albinisme untuk menjaga kesehatan kulit dan penglihatannya adalah...',
+        options: [
+          'Menggunakan tabir surya spektrum luas, mengenakan pakaian tertutup/topi pelindung UV, dan kontrol rutin ke dokter mata',
+          'Berjemur di bawah terik matahari siang hari agar kulit memproduksi melanin sendiri',
+          'Menghindari semua makanan berprotein tinggi dan zat besi',
+          'Melakukan transfusi pigmen darah setiap enam bulan sekali'
+        ],
+        answer: 0,
+        explanation: 'Karena melanin tidak dapat dipicu oleh sinar matahari pada penderita albinisme, perlindungan fisik dan kimiawi dari radiasi UV adalah kunci utama.'
+      },
+      {
+        id: 'CH07', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN KESEHATAN MASYARAKAT: Mengapa program skrining pembawa sifat (carrier screening) talasemia sangat efektif dilakukan pada usia remaja atau sebelum menikah?',
+        options: [
+          'Karena pembawa sifat (talasemia minor) tampak sehat tanpa gejala sehingga hanya bisa diketahui melalui pemeriksaan darah khusus',
+          'Karena talasemia minor hanya muncul pada usia remaja dan hilang saat tua',
+          'Karena pemeriksaan darah dapat menyembuhkan talasemia dalam satu kali tes',
+          'Karena hasil tes darah berlaku untuk menularkan kekebalan kepada pasangan'
+        ],
+        answer: 0,
+        explanation: 'Individu carrier tidak merasakan keluhan fisik, sehingga skrining laboratorium (pemeriksaan indeks eritrosit dan analisis Hb) sangat krusial.'
+      },
+      {
+        id: 'CH08', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN ETIKA & SOSIAL: Bagaimana peran lingkungan sekolah dalam mendukung siswa penyandang penyakit genetik?',
+        options: [
+          'Menciptakan lingkungan bebas perundungan, memahami bahwa penyakit genetik tidak menular, serta menyediakan penyesuaian aktivitas yang aman',
+          'Memisahkan siswa penyandang kelainan genetik ke ruang isolasi khusus',
+          'Menyembunyikan kondisi medis siswa dari guru UKS dan wali kelas',
+          'Membebaskan siswa dari seluruh kegiatan belajar tanpa bimbingan'
+        ],
+        answer: 0,
+        explanation: 'Dukungan psikososial dan pemahaman guru/teman mengenai pertolongan pertama sangat meningkatkan kualitas hidup dan prestasi akademik siswa.'
+      },
+      {
+        id: 'CH09', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN LITERASI SAINS: Jika beredar iklan produk herbal yang mengklaim "Mampu Mengubah DNA dan Menyembuhkan Buta Warna serta Albinisme dalam 7 Hari", bagaimana sikap kritis pelajar IPA?',
+        options: [
+          'Menolak klaim tersebut karena kelainan genetik berasal dari mutasi DNA sel tubuh yang tidak dapat diubah secara instan oleh suplemen herbal',
+          'Langsung membelinya karena semua bahan alami pasti mampu memperbaiki kromosom',
+          'Mencobanya terlebih dahulu tanpa berkonsultasi dengan tenaga medis',
+          'Menyebarkannya ke grup kelas karena dianggap penemuan genetika terbaru'
+        ],
+        answer: 0,
+        explanation: 'Literasi sains melatih siswa mengenali misinformasi medis: produk herbal tidak dapat menulis ulang urutan basa DNA pada sel tubuh.'
+      },
+      {
+        id: 'CH10', type: 'challenge', category: 'Penanganan & Pencegahan Risiko',
+        question: 'TANTANGAN SKRINING DINI: Apa manfaat utama pemeriksaan skrining bayi baru lahir (newborn screening) terhadap kelainan bawaan dan genetik?',
+        options: [
+          'Mendeteksi kelainan sejak hari-hari pertama kehidupan sehingga intervensi terapi dini dapat mencegah komplikasi berat',
+          'Mengubah jenis kelamin bayi sesuai harapan keluarga',
+          'Menggantikan seluruh imunisasi dasar wajib pada bayi',
+          'Menghilangkan kebutuhan pemeriksaan tumbuh kembang anak di posyandu'
+        ],
+        answer: 0,
+        explanation: 'Deteksi dini pada masa bayi memungkinkan penanganan medis sebelum terjadi kerusakan organ permanen.'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 5. KONFIGURASI PAPAN ULAR TANGGA 10x10 (100 KOTAK)
+     *    - Tangga & Ular tervalidasi tidak bertabrakan
+     * ============================================================================
+     */
+    const BOARD_CONFIG = {
+      ladders: {
+        4: 14,
+        9: 31,
+        20: 38,
+        28: 84,
+        40: 59,
+        51: 67,
+        63: 81,
+        71: 91
+      },
+      snakes: {
+        17: 7,
+        54: 34,
+        62: 19,
+        64: 60,
+        87: 24,
+        93: 73,
+        95: 75,
+        99: 78
+      },
+      bonusTiles: [6, 15, 25, 36, 46, 57, 69, 79, 88, 96],
+      caseTiles: [8, 18, 27, 35, 44, 53, 66, 74, 83, 92],
+      challengeTiles: [12, 23, 33, 48, 58, 68, 77, 85, 90, 97],
+      quizTiles: [2, 3, 5, 10, 11, 13, 16, 21, 22, 26, 29, 30, 32, 37, 39, 41, 43, 45, 47, 49, 50, 52, 55, 56, 61, 65, 70, 72, 76, 80, 82, 86, 89, 94, 98]
+    };
+
+    /**
+     * ============================================================================
+     * 8. CORE GAME ENGINE (ULAR TANGGA, SKOR, XP, AI, POWER-UPS, ANTI-EXPLOIT)
+     * ============================================================================
+     */
+    const Game = {
+      state: {
+        active: false,
+        mode: 'AI', // 'AI' | 'LOCAL'
+        aiDifficulty: 'MEDIUM',
+        localPlayerIndex: 0, // indeks pemain lokal
+        turn: 0, // 0 = P1, 1 = P2
+        isBusy: false,
+        startTime: null,
+        timerInterval: null,
+        elapsedSeconds: 0,
+        usedQuestionIds: new Set(),
+        claimedTileEvents: new Set(), // Anti-exploit: XP per tantangan tidak dapat diklaim ulang
+        activeQuestion: null,
+        activeTileNum: null,
+        players: []
+      },
+
+      createPlayerObj(name, isAI = false) {
+        return {
+          name,
+          isAI,
+          pos: 1,
+          score: 0,
+          xp: 0,
+          correct: 0,
+          incorrect: 0,
+          challengesDone: 0,
+          powerUps: {
+            extraRoll: 1,
+            shield: 1,
+            doubleXp: 1,
+            hint: 2
+          },
+          activeBuffs: {
+            shield: false,
+            doubleXp: false
+          }
+        };
+      },
+
+      buildBoardDOM() {
+        const grid = document.getElementById('snakes-ladders-grid');
+        grid.innerHTML = '';
+
+        // Susunan 10x10 Boustrophedon (Baris atas 100..91, baris bawah 1..10)
+        for (let rowFromTop = 0; rowFromTop < 10; rowFromTop++) {
+          const rowFromBottom = 9 - rowFromTop;
+          const isEvenRow = rowFromBottom % 2 === 0;
+          for (let col = 0; col < 10; col++) {
+            const tileNum = isEvenRow
+              ? rowFromBottom * 10 + col + 1
+              : rowFromBottom * 10 + (10 - col);
+
+            const tile = document.createElement('div');
+            tile.id = `tile-${tileNum}`;
+            tile.className = 'board-tile';
+
+            let bgClass = (tileNum % 2 === 0) ? 'bg-navy-900/95' : 'bg-navy-800/85';
+            let icon = '';
+
+            if (tileNum === 1) {
+              bgClass = 'bg-cyanbio/25 border-cyanbio';
+              icon = '🚩';
+            } else if (tileNum === 100) {
+              bgClass = 'bg-gradient-to-br from-amber-500/35 to-cyanbio/35 border-amber-400';
+              icon = '🏆';
+            } else if (BOARD_CONFIG.ladders[tileNum]) {
+              bgClass = 'bg-teal-950/80';
+              icon = '🪜';
+            } else if (BOARD_CONFIG.snakes[tileNum]) {
+              bgClass = 'bg-rose-950/80';
+              icon = '🐍';
+            } else if (BOARD_CONFIG.bonusTiles.includes(tileNum)) {
+              bgClass = 'bg-emerald-950/75';
+              icon = '⭐';
+            } else if (BOARD_CONFIG.challengeTiles.includes(tileNum)) {
+              bgClass = 'bg-amber-950/70';
+              icon = '🔥';
+            } else if (BOARD_CONFIG.caseTiles.includes(tileNum)) {
+              bgClass = 'bg-purple-950/75';
+              icon = '🔬';
+            } else if (BOARD_CONFIG.quizTiles.includes(tileNum)) {
+              bgClass = 'bg-sky-950/70';
+              icon = '🧬';
+            }
+
+            tile.classList.add(...bgClass.split(' '));
+            tile.innerHTML = `
+              <span class="text-[9px] sm:text-[11px] font-mono font-bold ${tileNum === 100 ? 'text-amber-300' : 'text-slate-300'} leading-none">${tileNum}</span>
+              <span class="text-[10px] sm:text-xs self-end leading-none">${icon}</span>
+            `;
+            grid.appendChild(tile);
+          }
+        }
+
+        this.drawSnakesAndLaddersSVG();
+      },
+
+      getTileCenterCoords(tileNum) {
+        const idx = tileNum - 1;
+        const rowFromBottom = Math.floor(idx / 10);
+        const colInRow = idx % 10;
+        const col = (rowFromBottom % 2 === 0) ? colInRow : (9 - colInRow);
+        const rowFromTop = 9 - rowFromBottom;
+        return {
+          x: (col + 0.5) * 100,
+          y: (rowFromTop + 0.5) * 100
+        };
+      },
+
+      drawSnakesAndLaddersSVG() {
+        const svg = document.getElementById('board-svg-overlay');
+        let markup = '';
+
+        // Render Tangga (Teal/Cyan rails + rungs)
+        Object.entries(BOARD_CONFIG.ladders).forEach(([startStr, end]) => {
+          const start = Number(startStr);
+          const p1 = this.getTileCenterCoords(start);
+          const p2 = this.getTileCenterCoords(end);
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy);
+          const nx = (-dy / len) * 11;
+          const ny = (dx / len) * 11;
+
+          markup += `
+            <line x1="${p1.x + nx}" y1="${p1.y + ny}" x2="${p2.x + nx}" y2="${p2.y + ny}" stroke="#00F5D4" stroke-width="5.5" stroke-linecap="round" opacity="0.88" />
+            <line x1="${p1.x - nx}" y1="${p1.y - ny}" x2="${p2.x - nx}" y2="${p2.y - ny}" stroke="#00F5D4" stroke-width="5.5" stroke-linecap="round" opacity="0.88" />
+          `;
+
+          const steps = Math.max(3, Math.floor(len / 34));
+          for (let s = 1; s < steps; s++) {
+            const t = s / steps;
+            const rx = p1.x + dx * t;
+            const ry = p1.y + dy * t;
+            markup += `<line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#A7F3D0" stroke-width="4" stroke-linecap="round" opacity="0.9" />`;
+          }
+        });
+
+        // Render Ular (Gelombang kurva merah-ungu dengan kepala ular)
+        Object.entries(BOARD_CONFIG.snakes).forEach(([headStr, tail]) => {
+          const head = Number(headStr);
+          const p1 = this.getTileCenterCoords(head);
+          const p2 = this.getTileCenterCoords(tail);
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2;
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const perpX = (-dy / len) * 38;
+          const perpY = (dx / len) * 38;
+
+          const c1x = (p1.x + mx) / 2 + perpX;
+          const c1y = (p1.y + my) / 2 + perpY;
+          const c2x = (mx + p2.x) / 2 - perpX;
+          const c2y = (my + p2.y) / 2 - perpY;
+
+          markup += `
+            <path d="M ${p1.x} ${p1.y} Q ${c1x} ${c1y}, ${mx} ${my} T ${p2.x} ${p2.y}"
+              fill="none" stroke="#F43F5E" stroke-width="8" stroke-linecap="round" opacity="0.86" />
+            <path d="M ${p1.x} ${p1.y} Q ${c1x} ${c1y}, ${mx} ${my} T ${p2.x} ${p2.y}"
+              fill="none" stroke="#FDA4AF" stroke-width="2.5" stroke-dasharray="10 10" stroke-linecap="round" opacity="0.9" />
+            <circle cx="${p1.x}" cy="${p1.y}" r="12" fill="#E11D48" stroke="#FFE4E6" stroke-width="2.5" />
+            <circle cx="${p1.x - 3.5}" cy="${p1.y - 2}" r="2" fill="#FFFFFF" />
+            <circle cx="${p1.x + 3.5}" cy="${p1.y - 2}" r="2" fill="#FFFFFF" />
+          `;
+        });
+
+        svg.innerHTML = markup;
+      },
+
+      startSoloVsAI() {
+        const p1Name = App.state.player1Name || 'Peneliti 1';
+        const diff = App.state.aiDifficulty || 'MEDIUM';
+        this.initMatch('AI', [
+          this.createPlayerObj(p1Name, false),
+          this.createPlayerObj(`AI Peneliti (${diff})`, true)
+        ], 0);
+        document.getElementById('gb-mode-badge').textContent = `VS AI (${diff})`;
+      },
+
+      startLocalMultiplayer() {
+        const p1Input = document.getElementById('local-p1-input').value.trim();
+        const p2Input = document.getElementById('local-p2-input').value.trim();
+        if (!p1Input || !p2Input) {
+          App.showToast('Nama Pemain 1 dan Pemain 2 wajib diisi untuk Local Multiplayer.', 'warning');
+          return;
+        }
+        App.state.player1Name = p1Input;
+        App.state.player2Name = p2Input;
+        App.saveGlobalState();
+
+        this.initMatch('LOCAL', [
+          this.createPlayerObj(p1Input, false),
+          this.createPlayerObj(p2Input, false)
+        ], 0);
+        document.getElementById('gb-mode-badge').textContent = 'LOCAL 2 PLAYERS';
+      },
+
+
+      initMatch(mode, players) {
+        this.state.active = true;
+        this.state.mode = mode;
+        this.state.players = players;
+        this.state.turn = 0;
+        this.state.isBusy = false;
+        this.state.startTime = Date.now();
+        this.state.elapsedSeconds = 0;
+        this.state.usedQuestionIds = new Set();
+        this.state.claimedTileEvents = new Set();
+        this.state.activeQuestion = null;
+
+        this.buildBoardDOM();
+        this.renderDiceFace(1);
+        document.getElementById('game-log-list').innerHTML = '';
+        this.addLog(`🚀 Ekspedisi dimulai! ${players[0].name} vs ${players[1].name}.`);
+
+        if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+        this.state.timerInterval = setInterval(() => {
+          if (!this.state.active) return;
+          this.state.elapsedSeconds = Math.floor((Date.now() - this.state.startTime) / 1000);
+          document.getElementById('gb-timer').textContent = App.formatDuration(this.state.elapsedSeconds);
+        }, 1000);
+
+        App.navigate('gameboard', true);
+        this.updateBoardUI();
+      },
+
+      updateBoardUI() {
+        const p1 = this.state.players[0];
+        const p2 = this.state.players[1];
+        const current = this.state.players[this.state.turn];
+
+        // Update Panel Pemain
+        document.getElementById('p1-board-name').textContent = p1.name;
+        document.getElementById('p1-pos-text').textContent = p1.pos;
+        document.getElementById('p1-score-text').textContent = p1.score;
+        document.getElementById('p1-xp-text').textContent = p1.xp;
+        document.getElementById('p1-correct-text').textContent = p1.correct;
+
+        document.getElementById('p2-board-name').textContent = p2.name;
+        document.getElementById('p2-pos-text').textContent = p2.pos;
+        document.getElementById('p2-score-text').textContent = p2.score;
+        document.getElementById('p2-xp-text').textContent = p2.xp;
+        document.getElementById('p2-correct-text').textContent = p2.correct;
+
+        // Highlight Kartu Giliran
+        document.getElementById('card-player-1').classList.toggle('ring-2', this.state.turn === 0);
+        document.getElementById('card-player-1').classList.toggle('ring-cyanbio', this.state.turn === 0);
+        document.getElementById('card-player-2').classList.toggle('ring-2', this.state.turn === 1);
+        document.getElementById('card-player-2').classList.toggle('ring-violetbio', this.state.turn === 1);
+
+        // Update Posisi Pion SVG/DOM
+        const c1 = this.getTileCenterCoords(p1.pos);
+        const c2 = this.getTileCenterCoords(p2.pos);
+        const sameTile = p1.pos === p2.pos;
+
+        const t1 = document.getElementById('token-p1');
+        const t2 = document.getElementById('token-p2');
+        t1.style.left = `${(c1.x / 10) + (sameTile ? -1.6 : 0)}%`;
+        t1.style.top = `${(c1.y / 10) + (sameTile ? -1.2 : 0)}%`;
+        t2.style.left = `${(c2.x / 10) + (sameTile ? 1.6 : 0)}%`;
+        t2.style.top = `${(c2.y / 10) + (sameTile ? 1.2 : 0)}%`;
+
+        t1.classList.toggle('token-active-ring', this.state.turn === 0);
+        t2.classList.toggle('token-active-ring', this.state.turn === 1);
+
+        // Turn & Roll Button Access Control
+        document.getElementById('gb-turn-name').textContent = current.name;
+        const canControlTurn = this.canCurrentDeviceAct();
+        const rollBtn = document.getElementById('btn-roll-dice');
+        rollBtn.disabled = this.state.isBusy || !canControlTurn;
+
+        if (!canControlTurn && current.isAI) {
+          document.getElementById('gb-action-status').textContent = `AI sedang menganalisis langkah...`;
+        }
+
+        // Update Power-Ups UI untuk pemain yang sedang giliran
+        const puSource = current.isAI ? p1 : current;
+        document.getElementById('pu-count-extraRoll').textContent = `${puSource.powerUps.extraRoll}x`;
+        document.getElementById('pu-count-shield').textContent = `${puSource.powerUps.shield}x`;
+        document.getElementById('pu-count-doubleXp').textContent = `${puSource.powerUps.doubleXp}x`;
+        document.getElementById('pu-count-hint').textContent = `${puSource.powerUps.hint}x`;
+
+        document.getElementById('pu-extraRoll').disabled = !canControlTurn || this.state.isBusy || puSource.powerUps.extraRoll <= 0;
+        document.getElementById('pu-shield').disabled = !canControlTurn || this.state.isBusy || puSource.powerUps.shield <= 0 || puSource.activeBuffs.shield;
+        document.getElementById('pu-doubleXp').disabled = !canControlTurn || this.state.isBusy || puSource.powerUps.doubleXp <= 0 || puSource.activeBuffs.doubleXp;
+
+        const buffBadge = document.getElementById('active-buff-badge');
+        const buffs = [];
+        if (puSource.activeBuffs.shield) buffs.push('🛡️ Shield Aktif');
+        if (puSource.activeBuffs.doubleXp) buffs.push('✨ 2× XP Aktif');
+        if (buffs.length > 0) {
+          buffBadge.textContent = buffs.join(' • ');
+          buffBadge.classList.remove('hidden');
+        } else {
+          buffBadge.classList.add('hidden');
+        }
+      },
+
+      canCurrentDeviceAct() {
+        if (!this.state.active) return false;
+        const current = this.state.players[this.state.turn];
+        if (current.isAI) return false;
+        return true;
+      },
+
+      usePowerUp(type) {
+        if (!this.canCurrentDeviceAct() || this.state.isBusy) return;
+        const player = this.state.players[this.state.turn];
+        if (player.powerUps[type] <= 0) return;
+
+        if (type === 'extraRoll') {
+          player.powerUps.extraRoll -= 1;
+          this.addLog(`🎲 ${player.name} mengaktifkan EXTRA ROLL!`);
+          App.showToast('Extra Roll aktif! Melempar dadu...', 'info');
+          this.updateBoardUI();
+          this.rollDice(true);
+        } else if (type === 'shield') {
+          if (player.activeBuffs.shield) return;
+          player.powerUps.shield -= 1;
+          player.activeBuffs.shield = true;
+          this.addLog(`🛡️ ${player.name} mengaktifkan SHIELD ANTI-ULAR!`);
+          App.showToast('Shield aktif! Terlindungi dari 1× gigitan ular.', 'success');
+          this.updateBoardUI();
+          } else if (type === 'doubleXp') {
+          if (player.activeBuffs.doubleXp) return;
+          player.powerUps.doubleXp -= 1;
+          player.activeBuffs.doubleXp = true;
+          this.addLog(`✨ ${player.name} mengaktifkan DOUBLE XP!`);
+          App.showToast('Double XP aktif untuk tantangan berikutnya!', 'success');
+          this.updateBoardUI();
+          }
+      },
+
+      renderDiceFace(num) {
+        const dotsMap = {
+          1: [[50, 50]],
+          2: [[28, 28], [72, 72]],
+          3: [[25, 25], [50, 50], [75, 75]],
+          4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+          5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]],
+          6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]
+        };
+        const coords = dotsMap[num] || dotsMap[1];
+        document.getElementById('dice-svg').innerHTML = coords
+          .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="9.5" fill="#0B132B" />`)
+          .join('');
+      },
+
+      async rollDice(isExtraRoll = false) {
+        if (this.state.isBusy || !this.state.active) return;
+        const current = this.state.players[this.state.turn];
+        if (!current.isAI && !this.canCurrentDeviceAct()) return;
+
+        this.state.isBusy = true;
+        this.updateBoardUI();
+        SoundFX.dice();
+
+        const diceBox = document.getElementById('dice-visual');
+        diceBox.classList.add('dice-rolling');
+        document.getElementById('gb-action-status').textContent = `${current.name} melempar dadu...`;
+
+        // Animasi acak 450ms
+        for (let i = 0; i < 6; i++) {
+          this.renderDiceFace(Math.floor(Math.random() * 6) + 1);
+          await this.sleep(70);
+        }
+        diceBox.classList.remove('dice-rolling');
+
+        const rolled = Math.floor(Math.random() * 6) + 1;
+        this.renderDiceFace(rolled);
+        this.addLog(`🎲 ${current.name} melempar dadu: angka ${rolled}.`);
+        document.getElementById('gb-action-status').textContent = `Hasil dadu: ${rolled}!`;
+
+        // Aturan tepat 100
+        const targetPos = current.pos + rolled;
+        if (targetPos > 100) {
+          this.addLog(`⚠️ Langkah melebihi 100 (${targetPos}). ${current.name} bertahan di kotak ${current.pos}.`);
+          document.getElementById('gb-action-status').textContent = `Melebihi 100! Tetap di kotak ${current.pos}.`;
+          await this.sleep(750);
+          this.endTurn();
+          return;
+        }
+
+        // Gerakkan pion langkah demi langkah
+        const stepDelay = App.state.animSpeed || 220;
+        for (let step = current.pos + 1; step <= targetPos; step++) {
+          current.pos = step;
+          SoundFX.step();
+          this.updateBoardUI();
+          await this.sleep(stepDelay);
+        }
+
+        // Cek apakah langsung menang di kotak 100
+        if (current.pos === 100) {
+          this.finishMatch(this.state.turn);
+          return;
+        }
+
+        // Cek Tangga
+        if (BOARD_CONFIG.ladders[current.pos]) {
+          const dest = BOARD_CONFIG.ladders[current.pos];
+          SoundFX.ladder();
+          this.addLog(`🪜 ${current.name} menemukan TANGGA! Naik dari kotak ${current.pos} ke ${dest}.`);
+          document.getElementById('gb-action-status').textContent = `Naik tangga ke kotak ${dest}!`;
+          await this.sleep(450);
+          current.pos = dest;
+          this.updateBoardUI();
+          if (current.pos === 100) {
+            this.finishMatch(this.state.turn);
+            return;
+          }
+        }
+        // Cek Ular
+        else if (BOARD_CONFIG.snakes[current.pos]) {
+          const dest = BOARD_CONFIG.snakes[current.pos];
+          if (current.activeBuffs.shield) {
+            current.activeBuffs.shield = false;
+            this.addLog(`🛡️ SHIELD menyelamatkan ${current.name} dari ular di kotak ${current.pos}!`);
+            App.showToast('Shield Anti-Ular melindungi pion Anda!', 'success');
+            this.updateBoardUI();
+          } else {
+            SoundFX.snake();
+            this.addLog(`🐍 ${current.name} terkena ULAR! Turun dari kotak ${current.pos} ke ${dest}.`);
+            document.getElementById('gb-action-status').textContent = `Turun ular ke kotak ${dest}!`;
+            await this.sleep(450);
+            current.pos = dest;
+            this.updateBoardUI();
+          }
+        }
+
+        // Evaluasi Kotak Khusus setelah perpindahan
+        await this.handleTileEvent(current);
+      },
+
+      async handleTileEvent(player) {
+        const tileNum = player.pos;
+        const eventKey = `${this.state.turn}-${tileNum}`;
+
+        // Bonus Tile
+        if (BOARD_CONFIG.bonusTiles.includes(tileNum)) {
+          if (!this.state.claimedTileEvents.has(eventKey)) {
+            this.state.claimedTileEvents.add(eventKey);
+            const bonusXp = player.activeBuffs.doubleXp ? 100 : 50;
+            player.activeBuffs.doubleXp = false;
+            player.xp += bonusXp;
+            player.score += bonusXp;
+            SoundFX.correct();
+            this.addLog(`⭐ BONUS TILE! ${player.name} memperoleh +${bonusXp} XP & +${bonusXp} Skor.`);
+            if (!player.isAI) App.showToast(`Bonus Tile! +${bonusXp} XP`, 'success');
+          } else {
+            this.addLog(`⭐ Kotak bonus ${tileNum} sudah diklaim sebelumnya dalam sesi ini.`);
+          }
+          this.updateBoardUI();
+          await this.sleep(550);
+          this.endTurn();
+          return;
+        }
+
+        // Tentukan apakah kotak memiliki soal (Quiz, Case Study, atau Challenge)
+        let tileCategoryType = null;
+        if (BOARD_CONFIG.challengeTiles.includes(tileNum)) tileCategoryType = 'challenge';
+        else if (BOARD_CONFIG.caseTiles.includes(tileNum)) tileCategoryType = 'case';
+        else if (BOARD_CONFIG.quizTiles.includes(tileNum)) tileCategoryType = 'quiz';
+
+        if (!tileCategoryType) {
+          this.endTurn();
+          return;
+        }
+
+        const question = this.pickUniqueQuestion(tileCategoryType);
+        if (!question) {
+          this.endTurn();
+          return;
+        }
+
+        // Jika giliran AI Komputer, AI menjawab sesuai probabilitas tingkat kesulitan
+        if (player.isAI) {
+          document.getElementById('gb-action-status').textContent = `${player.name} sedang menjawab tantangan...`;
+          await this.sleep(1100);
+          const accuracyMap = { EASY: 0.40, MEDIUM: 0.65, HARD: 0.88 };
+          const isCorrect = Math.random() < (accuracyMap[this.state.aiDifficulty] || 0.65);
+
+          if (isCorrect) {
+            player.xp += 100;
+            player.score += 100;
+            player.correct += 1;
+            player.challengesDone += 1;
+            this.addLog(`🤖 ${player.name} menjawab tantangan dengan BENAR (+100 XP).`);
+          } else {
+            player.incorrect += 1;
+            player.challengesDone += 1;
+            this.addLog(`🤖 ${player.name} menjawab tantangan kurang tepat (+0 XP).`);
+          }
+          this.updateBoardUI();
+          await this.sleep(650);
+          this.endTurn();
+          return;
+        }
+
+        // Untuk pemain manusia
+        this.openQuestionModal(question, tileCategoryType, tileNum);
+      },
+
+      pickUniqueQuestion(preferredType) {
+        let pool = QUESTION_BANK.filter(q => q.type === preferredType && !this.state.usedQuestionIds.has(q.id));
+        if (pool.length === 0) {
+          pool = QUESTION_BANK.filter(q => !this.state.usedQuestionIds.has(q.id));
+        }
+        if (pool.length === 0) {
+          // Reset pool hanya jika seluruh 52 soal telah habis terpakai
+          this.state.usedQuestionIds.clear();
+          pool = QUESTION_BANK;
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        this.state.usedQuestionIds.add(chosen.id);
+
+        // Acak urutan pilihan jawaban sambil melacak indeks kunci jawaban yang benar
+        const indexedOptions = chosen.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === chosen.answer
+        }));
+        for (let i = indexedOptions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+        }
+
+        return {
+          ...chosen,
+          shuffledOptions: indexedOptions
+        };
+      },
+
+      openQuestionModal(questionObj, tileType, tileNum) {
+        this.state.activeQuestion = questionObj;
+        this.state.activeTileNum = tileNum;
+        const player = this.state.players[this.state.turn];
+
+        const badgeMap = {
+          quiz: { label: '🧬 QUIZ TILE', cls: 'bg-sky-500/25 text-sky-300 border border-sky-400/40' },
+          case: { label: '🔬 CASE STUDY TILE', cls: 'bg-purple-500/25 text-purple-300 border border-purple-400/40' },
+          challenge: { label: '🔥 CHALLENGE TILE', cls: 'bg-amber-500/25 text-amber-300 border border-amber-400/40' }
+        };
+        const badge = badgeMap[tileType] || badgeMap.quiz;
+
+        const typeBadgeEl = document.getElementById('qm-type-badge');
+        typeBadgeEl.textContent = badge.label;
+        typeBadgeEl.className = `px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase ${badge.cls}`;
+
+        document.getElementById('qm-player-badge').textContent = `Peneliti: ${player.name} (Kotak ${tileNum})`;
+        document.getElementById('qm-category-label').textContent = `Topik: ${questionObj.category}`;
+        document.getElementById('qm-question-text').textContent = questionObj.question;
+
+        const hintBtn = document.getElementById('qm-hint-btn');
+        document.getElementById('qm-hint-count').textContent = player.powerUps.hint;
+        hintBtn.disabled = player.powerUps.hint <= 0;
+
+        const optionsContainer = document.getElementById('qm-options-container');
+        optionsContainer.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        questionObj.shuffledOptions.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.optIndex = idx;
+          btn.className = 'qm-option-btn w-full text-left p-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 border border-electric/35 text-xs sm:text-sm text-slate-100 flex items-start gap-3 transition';
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-lg bg-navy-800 border border-electric/40 text-cyanbio font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+            <span class="flex-1 leading-relaxed">${opt.text}</span>
+          `;
+          btn.onclick = () => this.submitModalAnswer(idx);
+          optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('qm-feedback-box').classList.add('hidden');
+        document.getElementById('question-modal').classList.remove('hidden');
+      },
+
+      useHintInModal() {
+        const player = this.state.players[this.state.turn];
+        if (!this.state.activeQuestion || player.powerUps.hint <= 0) return;
+
+        player.powerUps.hint -= 1;
+        document.getElementById('qm-hint-count').textContent = player.powerUps.hint;
+        document.getElementById('qm-hint-btn').disabled = true;
+
+        // Eliminasi 2 opsi yang salah
+        const wrongIndices = [];
+        this.state.activeQuestion.shuffledOptions.forEach((opt, idx) => {
+          if (!opt.isCorrect) wrongIndices.push(idx);
+        });
+        wrongIndices.sort(() => Math.random() - 0.5);
+        const toDisable = wrongIndices.slice(0, 2);
+
+        document.querySelectorAll('.qm-option-btn').forEach((btn, idx) => {
+          if (toDisable.includes(idx)) {
+            btn.disabled = true;
+            btn.classList.add('opacity-30', 'line-through', 'cursor-not-allowed');
+          }
+        });
+
+        App.showToast('Hint digunakan! 2 jawaban salah dieliminasi.', 'info');
+        this.updateBoardUI();
+      },
+
+      submitModalAnswer(selectedIndex) {
+        const q = this.state.activeQuestion;
+        if (!q) return;
+
+        const player = this.state.players[this.state.turn];
+        const chosen = q.shuffledOptions[selectedIndex];
+        const isCorrect = Boolean(chosen && chosen.isCorrect);
+
+        document.getElementById('qm-hint-btn').disabled = true;
+        document.querySelectorAll('.qm-option-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          const opt = q.shuffledOptions[idx];
+          if (opt.isCorrect) {
+            btn.classList.remove('bg-navy-900', 'border-electric/35');
+            btn.classList.add('bg-emerald-950/80', 'border-emerald-400', 'text-emerald-200');
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.remove('bg-navy-900', 'border-electric/35');
+            btn.classList.add('bg-rose-950/80', 'border-rose-400', 'text-rose-200');
+          }
+        });
+
+        // Anti-exploit: Cek apakah event tantangan ini belum pernah diklaim
+        const claimId = `${this.state.turn}-${q.id}-${this.state.activeTileNum}`;
+        let gainedXp = 0;
+
+        if (isCorrect) {
+          SoundFX.correct();
+          player.correct += 1;
+          player.challengesDone += 1;
+          if (!this.state.claimedTileEvents.has(claimId)) {
+            this.state.claimedTileEvents.add(claimId);
+            gainedXp = player.activeBuffs.doubleXp ? 200 : 100;
+            player.activeBuffs.doubleXp = false;
+            player.xp += gainedXp;
+            player.score += gainedXp;
+          }
+          this.addLog(`✅ ${player.name} menjawab BENAR (+${gainedXp} XP)!`);
+        } else {
+          SoundFX.wrong();
+          player.incorrect += 1;
+          player.challengesDone += 1;
+          player.activeBuffs.doubleXp = false;
+          this.addLog(`❌ ${player.name} menjawab SALAH (+0 XP).`);
+        }
+
+        const fbBox = document.getElementById('qm-feedback-box');
+        const fbTitle = document.getElementById('qm-feedback-title');
+        const fbExp = document.getElementById('qm-feedback-explanation');
+
+        fbBox.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-400/50', 'bg-rose-950/60', 'border-rose-400/50');
+        if (isCorrect) {
+          fbBox.classList.add('bg-emerald-950/60', 'border-emerald-400/50');
+          fbTitle.className = 'font-extrabold text-sm text-emerald-300';
+          fbTitle.textContent = `🎉 JAWABAN BENAR! (+${gainedXp} XP & +${gainedXp} Skor)`;
+        } else {
+          fbBox.classList.add('bg-rose-950/60', 'border-rose-400/50');
+          fbTitle.className = 'font-extrabold text-sm text-rose-300';
+          fbTitle.textContent = '💡 JAWABAN KURANG TEPAT (+0 XP)';
+        }
+        fbExp.textContent = `Pembahasan: ${q.explanation}`;
+
+        this.updateBoardUI();
+      },
+
+      closeQuestionModal() {
+        document.getElementById('question-modal').classList.add('hidden');
+        this.state.activeQuestion = null;
+        this.endTurn();
+      },
+
+      endTurn() {
+        if (!this.state.active) return;
+        this.state.turn = this.state.turn === 0 ? 1 : 0;
+        this.state.isBusy = false;
+        this.updateBoardUI();
+
+        // Trigger giliran AI otomatis jika melawan komputer
+        const nextPlayer = this.state.players[this.state.turn];
+        if (this.state.mode === 'AI' && nextPlayer && nextPlayer.isAI) {
+          setTimeout(() => {
+            if (this.state.active && this.state.turn === 1) {
+              this.rollDice();
+            }
+          }, 850);
+        }
+      },
+
+      async finishMatch(winnerIndex) {
+        if (!this.state.active) return;
+        this.state.active = false;
+        if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+
+        const winner = this.state.players[winnerIndex];
+        winner.xp += 200;
+        winner.score += 200;
+        SoundFX.win();
+
+        const duration = Math.max(5, this.state.elapsedSeconds);
+        const dateStr = new Date().toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        // Simpan ke Riwayat Lokal (Player History)
+        const primaryPlayer = this.state.players[0];
+        const opponentPlayer = this.state.players[1];
+        const didPrimaryWin = primaryPlayer.name === winner.name;
+
+        const historyEntry = {
+          id: 'HIST-' + Date.now(),
+          playerName: primaryPlayer.name,
+          opponentName: opponentPlayer.name,
+          mode: this.state.mode,
+          result: didPrimaryWin ? 'MENANG' : 'KALAH',
+          score: primaryPlayer.score,
+          xp: primaryPlayer.xp,
+          correct: primaryPlayer.correct,
+          incorrect: primaryPlayer.incorrect,
+          durationSeconds: duration,
+          date: dateStr
+        };
+        App.saveHistoryRecord(historyEntry);
+        this.renderFinalResultPage(winnerIndex, duration, dateStr);
+        App.navigate('result', true);
+      },
+
+      renderFinalResultPage(winnerIndex, duration, dateStr) {
+        const p1 = this.state.players[0];
+        const p2 = this.state.players[1];
+        const winner = this.state.players[winnerIndex];
+
+        document.getElementById('res-mode-badge').textContent = `MODE: ${this.state.mode}`;
+        document.getElementById('res-headline').textContent = `🎉 ${winner.name} Menang!`;
+        document.getElementById('res-subheadline').textContent = `Mencapai kotak 100 dengan bonus kemenangan +200 XP.`;
+        document.getElementById('res-duration').textContent = App.formatDuration(duration);
+        document.getElementById('res-date').textContent = dateStr;
+        document.getElementById('res-challenges').textContent = p1.challengesDone + p2.challengesDone;
+        const cloudEl = document.getElementById('res-cloud-status');
+        cloudEl.textContent = 'Tersimpan di perangkat';
+        cloudEl.className = 'font-mono text-xs text-emerald-300';
+
+        const cardsHtml = [p1, p2].map((pl, idx) => {
+          const isWin = idx === winnerIndex;
+          return `
+            <div class="p-5 rounded-2xl bg-navy-900/90 border ${isWin ? 'border-cyanbio shadow-lg shadow-cyanbio/15' : 'border-slate-700'} space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-mono ${isWin ? 'text-cyanbio' : 'text-slate-400'}">${isWin ? '🏆 PEMENANG' : 'RUNNER-UP'}</span>
+                  <h3 class="text-lg font-extrabold text-white">${pl.name}</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-navy-800 font-mono text-xs text-slate-300">Kotak ${pl.pos}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs bg-navy-950/70 p-3 rounded-xl">
+                <div><span class="text-slate-400 block">Total Skor</span><strong class="font-mono text-base text-white">${pl.score}</strong></div>
+                <div><span class="text-slate-400 block">Total XP</span><strong class="font-mono text-base text-cyanbio">${pl.xp} XP</strong></div>
+                <div><span class="text-slate-400 block">Jawaban Benar</span><strong class="font-mono text-emerald-400">${pl.correct}</strong></div>
+                <div><span class="text-slate-400 block">Jawaban Salah</span><strong class="font-mono text-rose-400">${pl.incorrect}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('res-players-grid').innerHTML = cardsHtml;
+      },
+
+      confirmExitGame() {
+        App.openConfirmDialog(
+          'Keluar dari Pertandingan?',
+          'Progres pertandingan saat ini akan dihentikan. Progres belajar 4 modul Anda tetap aman tersimpan.',
+          () => {
+            this.state.active = false;
+            if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+            App.navigate('gamecenter');
+          }
+        );
+      },
+
+      addLog(message) {
+        const logList = document.getElementById('game-log-list');
+        const item = document.createElement('p');
+        item.className = 'border-b border-slate-800/80 pb-1';
+        item.textContent = message;
+        logList.prepend(item);
+      },
+
+      sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+    };
+
+    /**
+     * ============================================================================
+    const HistoryView = {
+      render() {
+        const container = document.getElementById('history-list-container');
+        const filter = (document.getElementById('history-filter-input').value || '').trim().toLowerCase();
+        const records = App.state.history.filter(item =>
+          !filter || item.playerName.toLowerCase().includes(filter) || item.opponentName.toLowerCase().includes(filter)
+        );
+
+        if (records.length === 0) {
+          container.innerHTML = `
+            <div class="p-8 rounded-2xl bg-navy-900/70 border border-slate-700 text-center text-xs text-slate-400">
+              Belum ada riwayat pertandingan yang tercatat. Selesaikan permainan pertama Anda untuk melihat statistik di sini!
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = records.map(rec => {
+          const isWin = rec.result === 'MENANG';
+          return `
+            <div class="p-4 rounded-2xl bg-navy-900/90 border ${isWin ? 'border-cyanbio/40' : 'border-slate-700'} flex flex-wrap items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold ${isWin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${rec.result}</span>
+                  <span class="text-xs font-mono text-slate-400">${rec.mode} • ${rec.date}</span>
+                </div>
+                <p class="text-sm font-extrabold text-white">${App.escapeHtml(rec.playerName)} <span class="text-slate-400 font-normal">vs</span> ${App.escapeHtml(rec.opponentName)}</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-mono">
+                <div><span class="text-slate-400 block text-[10px]">SKOR</span><strong class="text-white">${rec.score}</strong></div>
+                <div><span class="text-slate-400 block text-[10px]">XP</span><strong class="text-cyanbio">${rec.xp} XP</strong></div>
+                <div><span class="text-slate-400 block text-[10px]">BENAR/SALAH</span><strong class="text-slate-200">${rec.correct}/${rec.incorrect}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 10. MAIN APPLICATION CONTROLLER (NAVIGATION, PROGRESS LOCKING, FULLSCREEN)
+     * ============================================================================
+     */
+    const App = {
+      state: {
+        currentView: 'home',
+        previousView: 'home',
+        player1Name: '',
+        player2Name: '',
+        classCode: '',
+        moduleStatuses: {
+          1: 'NOT STARTED',
+          2: 'NOT STARTED',
+          3: 'NOT STARTED',
+          4: 'NOT STARTED'
+        },
+        activeModuleId: 1,
+        openedDiseaseCards: {},
+        learningCheckPassed: false,
+        checkIndex: 0,
+        checkScore: 0,
+        aiDifficulty: 'MEDIUM',
+        animSpeed: 220,
+        history: []
+      },
+
+      init() {
+        this.loadGlobalState();
+        this.setAIDifficulty(this.state.aiDifficulty);
+        this.updateAllProgressUI();
+        this.syncFullscreenLabels();
+
+        document.addEventListener('fullscreenchange', () => this.syncFullscreenLabels());
+        this.navigate('home', true);
+      },
+
+      loadGlobalState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('generace_app_state_v1') || '{}');
+          this.state.player1Name = saved.player1Name || '';
+          this.state.player2Name = saved.player2Name || '';
+          this.state.classCode = saved.classCode || '';
+          if (saved.moduleStatuses) {
+            this.state.moduleStatuses = { ...this.state.moduleStatuses, ...saved.moduleStatuses };
+          }
+          this.state.learningCheckPassed = Boolean(saved.learningCheckPassed);
+          this.state.aiDifficulty = saved.aiDifficulty || 'MEDIUM';
+          this.state.animSpeed = Number(saved.animSpeed) || 220;
+          SoundFX.enabled = saved.soundEnabled !== undefined ? Boolean(saved.soundEnabled) : true;
+          this.state.history = Array.isArray(saved.history) ? saved.history : [];
+
+          // Populate inputs
+          document.getElementById('reg-player1').value = this.state.player1Name;
+          document.getElementById('reg-class-code').value = this.state.classCode;
+          document.getElementById('reg-player2').value = this.state.player2Name;
+          document.getElementById('setting-sound-toggle').checked = SoundFX.enabled;
+          document.getElementById('setting-anim-speed').value = String(this.state.animSpeed);
+          this.saveGlobalState();
+        } catch (e) {
+          console.error('Failed loading state:', e);
+        }
+      },
+
+      saveGlobalState() {
+        const payload = {
+          player1Name: this.state.player1Name,
+          player2Name: this.state.player2Name,
+          classCode: this.state.classCode,
+          moduleStatuses: this.state.moduleStatuses,
+          learningCheckPassed: this.state.learningCheckPassed,
+          aiDifficulty: this.state.aiDifficulty,
+          animSpeed: this.state.animSpeed,
+          soundEnabled: SoundFX.enabled,
+          history: this.state.history
+        };
+        localStorage.setItem('generace_app_state_v1', JSON.stringify(payload));
+        this.updateAllProgressUI();
+      },
+
+      saveHistoryRecord(entry) {
+        this.state.history.unshift(entry);
+        if (this.state.history.length > 50) this.state.history.length = 50;
+        this.saveGlobalState();
+      },
+
+      saveSettings() {
+        SoundFX.enabled = document.getElementById('setting-sound-toggle').checked;
+        this.state.animSpeed = Number(document.getElementById('setting-anim-speed').value) || 220;
+        const speedLabels = { 320: 'Santai', 220: 'Normal', 120: 'Cepat' };
+        document.getElementById('setting-speed-label').textContent = speedLabels[this.state.animSpeed] || 'Normal';
+        this.saveGlobalState();
+        App.showToast('Pengaturan disimpan.', 'success');
+      },
+
+      areAllModulesCompleted() {
+        return [1, 2, 3, 4].every(id => this.state.moduleStatuses[id] === 'COMPLETED');
+      },
+
+      getCompletedModuleCount() {
+        return [1, 2, 3, 4].filter(id => this.state.moduleStatuses[id] === 'COMPLETED').length;
+      },
+
+      startLearningFlow() {
+        if (!this.state.player1Name) {
+          this.navigate('registration');
+        } else {
+          this.navigate('learning');
+        }
+      },
+
+      handleRegistrationSubmit(e) {
+        e.preventDefault();
+        const p1 = document.getElementById('reg-player1').value.trim();
+        const cls = document.getElementById('reg-class-code').value.trim();
+        const p2 = document.getElementById('reg-player2').value.trim();
+
+        if (!p1) {
+          this.showToast('Nama Pemain 1 tidak boleh kosong!', 'warning');
+          return;
+        }
+        this.state.player1Name = p1;
+        this.state.classCode = cls;
+        this.state.player2Name = p2;
+        this.saveGlobalState();
+        this.showToast(`Selamat datang, Peneliti ${p1}!`, 'success');
+        this.navigate('learning');
+      },
+
+      navigate(targetView, bypassGuard = false) {
+        // Cegah perpindahan halaman saat pertandingan aktif berlangsung kecuali konfirmasi keluar
+        if (Game.state.active && targetView !== 'gameboard' && !bypassGuard) {
+          Game.confirmExitGame();
+          return;
+        }
+
+        // Penguncian ketat: wajib registrasi sebelum masuk Learning Center / Check / Game Center
+        if (!bypassGuard && ['learning', 'check', 'gamecenter'].includes(targetView) && !this.state.player1Name) {
+          this.showToast('Silakan isi identitas peneliti terlebih dahulu.', 'info');
+          targetView = 'registration';
+        }
+
+        // Penguncian ketat: wajib selesaikan 4 modul materi sebelum Learning Check atau Game Center
+        if (!bypassGuard && ['check', 'gamecenter'].includes(targetView) && !this.areAllModulesCompleted()) {
+          this.showToast('🔒 Terkunci! Pelajari & selesaikan seluruh 4 modul materi terlebih dahulu.', 'warning');
+          targetView = 'learning';
+        }
+
+        // Penguncian ketat: wajib selesaikan Learning Check sebelum Game Center
+        if (!bypassGuard && targetView === 'gamecenter' && !this.state.learningCheckPassed) {
+          this.showToast('Selesaikan 5 soal Learning Check terlebih dahulu sebelum bermain!', 'info');
+          targetView = 'check';
+        }
+
+        if (targetView === 'settings') {
+          this.state.previousView = this.state.currentView;
+        }
+        this.state.currentView = targetView;
+
+        document.querySelectorAll('.app-view').forEach(sec => sec.classList.add('hidden'));
+        const activeEl = document.getElementById(`view-${targetView}`);
+        if (activeEl) activeEl.classList.remove('hidden');
+
+        // Highlight Navigasi Aktif
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isMatch = btn.dataset.nav === targetView;
+          btn.className = isMatch
+            ? 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-electric/25 text-cyanbio border border-cyanbio/40 transition flex items-center gap-1'
+            : 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-navy-800 transition flex items-center gap-1';
+        });
+
+        // Inisialisasi konten halaman spesifik
+        if (targetView === 'learning') {
+          this.openModule(this.state.activeModuleId || 1);
+        } else if (targetView === 'check') {
+          this.initLearningCheck();
+        } else if (targetView === 'gamecenter') {
+          document.getElementById('gc-player-display').textContent = this.state.player1Name;
+          document.getElementById('local-p1-input').value = this.state.player1Name;
+          document.getElementById('local-p2-input').value = this.state.player2Name;
+        } else if (targetView === 'history') {
+          HistoryView.render();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      navigateBackFromSettings() {
+        const backTarget = this.state.previousView && this.state.previousView !== 'settings'
+          ? this.state.previousView
+          : 'home';
+        this.navigate(backTarget);
+      },
+
+      updateAllProgressUI() {
+        const doneCount = this.getCompletedModuleCount();
+        const allDone = this.areAllModulesCompleted();
+        const pct = Math.round((doneCount / 4) * 100);
+
+        document.getElementById('nav-progress-pill').textContent = `${doneCount}/4`;
+        document.getElementById('home-progress-text').textContent = `${doneCount} dari 4 Modul Selesai`;
+        document.getElementById('learning-progress-percent').textContent = `${pct}% (${doneCount}/4)`;
+        document.getElementById('learning-progress-bar').style.width = `${pct}%`;
+
+        // Update badge nama di header
+        const headerBadge = document.getElementById('header-player-badge');
+        if (this.state.player1Name) {
+          headerBadge.classList.remove('hidden');
+          document.getElementById('header-player-name').textContent = this.state.player1Name;
+        } else {
+          headerBadge.classList.add('hidden');
+        }
+
+        // Lock icons
+        document.getElementById('lock-icon-check').textContent = allDone ? '🔓' : '🔒';
+        document.getElementById('lock-icon-game').textContent = (allDone && this.state.learningCheckPassed) ? '🔓' : '🔒';
+
+        const allBadge = document.getElementById('all-completed-badge');
+        const btnCheck = document.getElementById('btn-to-learning-check');
+        if (allDone) {
+          allBadge.classList.remove('hidden');
+          btnCheck.disabled = false;
+          btnCheck.className = 'w-full mt-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-electric to-cyanbio text-navy-950 shadow-md hover:brightness-110 cursor-pointer';
+          btnCheck.textContent = this.state.learningCheckPassed
+            ? '🎮 LANJUT KE GAME CENTER →'
+            : '✅ LANJUT KE LEARNING CHECK →';
+        } else {
+          allBadge.classList.add('hidden');
+          btnCheck.disabled = true;
+          btnCheck.className = 'w-full mt-1 py-2 px-3 rounded-xl text-xs font-extrabold transition bg-navy-800 text-slate-500 cursor-not-allowed';
+          btnCheck.textContent = `🔒 Selesaikan ${4 - doneCount} Modul Lagi`;
+        }
+      },
+
+      openModule(moduleId) {
+        this.state.activeModuleId = moduleId;
+        if (this.state.moduleStatuses[moduleId] === 'NOT STARTED') {
+          this.state.moduleStatuses[moduleId] = 'IN PROGRESS';
+          this.saveGlobalState();
+        }
+        this.renderLearningCenter();
+      },
+
+      toggleDiseaseCard(idx) {
+        this.state.openedDiseaseCards[idx] = !this.state.openedDiseaseCards[idx];
+        this.renderLearningCenter();
+      },
+
+      markModuleCompleted(moduleId) {
+        this.state.moduleStatuses[moduleId] = 'COMPLETED';
+        this.saveGlobalState();
+        SoundFX.correct();
+        this.showToast(`Modul ${moduleId} ditandai SELESAI!`, 'success');
+
+        if (moduleId < 4) {
+          this.openModule(moduleId + 1);
+        } else {
+          this.renderLearningCenter();
+          if (this.areAllModulesCompleted()) {
+            this.showToast('🎉 ALL MATERIALS COMPLETED! Learning Check terbuka.', 'success');
+          }
+        }
+      },
+
+      renderLearningCenter() {
+        const tabsGrid = document.getElementById('module-tabs-grid');
+        tabsGrid.innerHTML = LEARNING_MODULES.map(mod => {
+          const status = this.state.moduleStatuses[mod.id];
+          const isActive = this.state.activeModuleId === mod.id;
+          const statusStyle = status === 'COMPLETED'
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+            : status === 'IN PROGRESS'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+              : 'bg-slate-800 text-slate-400 border-slate-700';
+
+          return `
+            <button onclick="App.openModule(${mod.id})"
+              class="p-4 rounded-2xl text-left transition border ${isActive ? 'bg-navy-800 border-cyanbio shadow-lg shadow-cyanbio/10' : 'bg-navy-900/80 border-electric/25 hover:border-electric/60'}">
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                <span class="font-mono text-[11px] font-bold text-cyanbio">${mod.code}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${statusStyle}">${status}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-extrabold text-white line-clamp-2">${mod.title}</p>
+            </button>
+          `;
+        }).join('');
+
+        const mod = LEARNING_MODULES.find(m => m.id === this.state.activeModuleId) || LEARNING_MODULES[0];
+        const status = this.state.moduleStatuses[mod.id];
+        const reader = document.getElementById('module-reader-card');
+
+        let contentHtml = '';
+        if (mod.isInteractiveCards) {
+          // Modul 2: Kartu Penyakit yang dapat dibuka satu per satu
+          const cardsMarkup = mod.diseases.map((d, idx) => {
+            const isOpen = Boolean(this.state.openedDiseaseCards[idx]);
+            return `
+              <div class="rounded-2xl bg-navy-900/95 border ${isOpen ? 'border-cyanbio/60' : 'border-electric/30'} overflow-hidden transition">
+                <button type="button" onclick="App.toggleDiseaseCard(${idx})"
+                  class="w-full p-4 flex items-center justify-between text-left hover:bg-navy-800/70 transition">
+                  <div>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-cyanbio">${d.badge}</span>
+                    <h4 class="text-base font-extrabold text-white">${d.name}</h4>
+                  </div>
+                  <span class="px-3 py-1 rounded-xl bg-navy-800 text-xs font-bold text-cyanbio">
+                    ${isOpen ? '▲ Tutup Kartu' : '▼ Buka Kartu'}
+                  </span>
+                </button>
+                ${isOpen ? `
+                  <div class="p-4 pt-0 border-t border-slate-800 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <p><strong class="text-cyanbio">Pengertian:</strong> ${d.definition}</p>
+                    <p><strong class="text-amber-300">Penyebab:</strong> ${d.cause}</p>
+                    <p><strong class="text-purple-300">Karakteristik / Ciri-ciri:</strong> ${d.characteristics}</p>
+                    <p><strong class="text-emerald-300">Hubungan Faktor Genetik:</strong> ${d.geneticRelation}</p>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          contentHtml = `
+            <div class="space-y-3">
+              <p class="text-xs text-cyanbio font-semibold">💡 Klik setiap kartu penyakit di bawah untuk membuka detail penjelasan satu per satu:</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsMarkup}</div>
+            </div>
+          `;
+        } else {
+          contentHtml = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${mod.sections.map(sec => `
+                <div class="p-4 rounded-2xl bg-navy-900/90 border border-electric/25 space-y-2">
+                  <h4 class="text-sm font-extrabold text-cyanbio">${sec.heading}</h4>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${sec.body}</p>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        reader.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-electric/25 pb-4">
+            <div class="space-y-1">
+              <span class="text-xs font-mono uppercase tracking-wider text-cyanbio">${mod.code}</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white">${mod.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-300"><strong class="text-white">Tujuan Pembelajaran:</strong> ${mod.objective}</p>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-navy-900 border border-electric/35 font-mono text-xs text-cyanbio">
+              Status: ${status}
+            </span>
+          </div>
+
+          ${contentHtml}
+
+          <!-- Diagram / Ilustrasi SVG -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">📊 Diagram & Ilustrasi Konsep</h4>
+            ${mod.diagramSVG}
+          </div>
+
+          <!-- Contoh Kehidupan Sehari-hari & Ringkasan -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-electric/10 border border-electric/35 space-y-1.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-electric">🌍 Contoh dalam Kehidupan Sehari-hari</h4>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${mod.example}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-cyanbio/10 border border-cyanbio/35 space-y-1.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyanbio">📌 Ringkasan Materi</h4>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${mod.summary}</p>
+            </div>
+          </div>
+
+          <!-- Mark As Completed Footer -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-electric/25">
+            <div class="flex gap-2">
+              ${mod.id > 1 ? `<button onclick="App.openModule(${mod.id - 1})" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-200">← Modul Sebelumnya</button>` : ''}
+              ${mod.id < 4 ? `<button onclick="App.openModule(${mod.id + 1})" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-200">Modul Berikutnya →</button>` : ''}
+            </div>
+
+            <button onclick="App.markModuleCompleted(${mod.id})"
+              class="px-6 py-3 rounded-2xl font-extrabold text-xs sm:text-sm transition shadow-lg ${
+                status === 'COMPLETED'
+                  ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300'
+                  : 'bg-gradient-to-r from-electric to-cyanbio text-navy-950 hover:brightness-110'
+              }">
+              ${status === 'COMPLETED' ? '✓ MODULE COMPLETED' : '✓ MARK AS COMPLETED'}
+            </button>
+          </div>
+        `;
+      },
+
+      initLearningCheck() {
+        this.state.checkIndex = 0;
+        this.state.checkScore = 0;
+        this.renderLearningCheckQuestion();
+      },
+
+      renderLearningCheckQuestion() {
+        const idx = this.state.checkIndex;
+        const total = LEARNING_CHECK_QUESTIONS.length;
+        const q = LEARNING_CHECK_QUESTIONS[idx];
+        document.getElementById('check-counter-badge').textContent = `Soal ${idx + 1} / ${total}`;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        const body = document.getElementById('learning-check-body');
+        body.innerHTML = `
+          <div class="space-y-2">
+            <span class="text-xs font-mono text-cyanbio uppercase">Topik: ${q.topic}</span>
+            <h3 class="text-base sm:text-lg font-bold text-white leading-relaxed">${q.question}</h3>
+          </div>
+          <div class="space-y-2.5">
+            ${q.options.map((opt, oIdx) => `
+              <button type="button" onclick="App.answerLearningCheck(${oIdx})"
+                class="lc-opt-btn w-full text-left p-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 border border-electric/35 text-xs sm:text-sm text-slate-100 flex items-center gap-3 transition">
+                <span class="w-6 h-6 rounded-lg bg-navy-800 text-cyanbio font-mono font-bold text-xs flex items-center justify-center shrink-0">${letters[oIdx]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="lc-feedback" class="hidden p-4 rounded-2xl border space-y-3"></div>
+        `;
+      },
+
+      answerLearningCheck(selectedIdx) {
+        const q = LEARNING_CHECK_QUESTIONS[this.state.checkIndex];
+        const isCorrect = selectedIdx === q.answerIndex;
+        if (isCorrect) {
+          this.state.checkScore += 1;
+          SoundFX.correct();
+        } else {
+          SoundFX.wrong();
+        }
+
+        document.querySelectorAll('.lc-opt-btn').forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === q.answerIndex) {
+            btn.classList.add('bg-emerald-950/80', 'border-emerald-400', 'text-emerald-200');
+          } else if (i === selectedIdx && !isCorrect) {
+            btn.classList.add('bg-rose-950/80', 'border-rose-400', 'text-rose-200');
+          }
+        });
+
+        const fb = document.getElementById('lc-feedback');
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'p-4 rounded-2xl border bg-emerald-950/50 border-emerald-400/50 space-y-3'
+          : 'p-4 rounded-2xl border bg-rose-950/50 border-rose-400/50 space-y-3';
+
+        const isLast = this.state.checkIndex === LEARNING_CHECK_QUESTIONS.length - 1;
+        fb.innerHTML = `
+          <p class="font-extrabold text-sm ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+            ${isCorrect ? '✓ Tepat Sekali!' : '✗ Kurang Tepat'}
+          </p>
+          <p class="text-xs text-slate-200 leading-relaxed"><strong>Pembahasan:</strong> ${q.explanation}</p>
+          <div class="flex justify-end">
+            <button onclick="${isLast ? 'App.finishLearningCheck()' : 'App.nextLearningCheck()'}"
+              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-electric to-cyanbio text-navy-950 font-extrabold text-xs">
+              ${isLast ? 'BUKA GAME CENTER →' : 'SOAL BERIKUTNYA →'}
+            </button>
+          </div>
+        `;
+      },
+
+      nextLearningCheck() {
+        this.state.checkIndex += 1;
+        this.renderLearningCheckQuestion();
+      },
+
+      finishLearningCheck() {
+        this.state.learningCheckPassed = true;
+        this.saveGlobalState();
+        this.showToast(`Learning Check selesai (${this.state.checkScore}/5 benar)! Game Center terbuka!`, 'success');
+        this.navigate('gamecenter');
+      },
+
+      setAIDifficulty(diff) {
+        this.state.aiDifficulty = diff;
+        this.saveGlobalState();
+        const descMap = {
+          EASY: 'Easy: AI menjawab benar ~40% tantangan (cocok untuk pemanasan).',
+          MEDIUM: 'Medium: AI menjawab benar ~65% tantangan (seimbang).',
+          HARD: 'Hard: AI menjawab benar ~88% tantangan (kompetitif).'
+        };
+        const descEl = document.getElementById('ai-diff-desc');
+        if (descEl) descEl.textContent = descMap[diff] || '';
+
+        document.querySelectorAll('.ai-diff-btn').forEach(btn => {
+          const active = btn.dataset.diff === diff;
+          btn.className = active
+            ? 'ai-diff-btn py-2 rounded-xl text-xs font-extrabold border bg-cyanbio/20 border-cyanbio text-cyanbio transition'
+            : 'ai-diff-btn py-2 rounded-xl text-xs font-extrabold border bg-navy-800 border-slate-700 text-slate-400 hover:text-white transition';
+        });
+      },
+
+      async toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          this.showToast('Mode fullscreen tidak didukung oleh pembatasan browser/iframe ini.', 'info');
+        }
+      },
+
+      syncFullscreenLabels() {
+        const isFs = Boolean(document.fullscreenElement);
+        document.querySelectorAll('.fullscreen-btn-label').forEach(el => {
+          el.textContent = isFs ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
+        });
+      },
+
+      openHowToPlayModal() {
+        document.getElementById('howtoplay-modal').classList.remove('hidden');
+      },
+
+      closeHowToPlayModal() {
+        document.getElementById('howtoplay-modal').classList.add('hidden');
+      },
+
+      openConfirmDialog(title, message, onConfirm) {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-msg').textContent = message;
+        modal.classList.remove('hidden');
+
+        const cancelBtn = document.getElementById('confirm-modal-cancel');
+        const okBtn = document.getElementById('confirm-modal-ok');
+
+        const cleanup = () => modal.classList.add('hidden');
+        cancelBtn.onclick = cleanup;
+        okBtn.onclick = () => {
+          cleanup();
+          onConfirm();
+        };
+      },
+
+      showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-400 text-emerald-200',
+          warning: 'bg-amber-950/95 border-amber-400 text-amber-200',
+          info: 'bg-navy-900/95 border-cyanbio text-cyanbio'
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      },
+
+      formatDuration(totalSec) {
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      },
+
+      escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+    };
+
+    // Bootstrap aplikasi saat halaman siap
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>
